@@ -32,17 +32,15 @@ class ViteDevelopmentAssetsTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("hello/templates/hello_index"))
                 .andExpect(content().string(containsString("http://127.0.0.1:5173/@vite/client")))
-                .andExpect(content().string(containsString("http://127.0.0.1:5173/hello/frontend/hello.js")))
-                .andExpect(content().string(containsString("/css/global.css")))
-                .andExpect(content().string(containsString("/js/global.js")));
+                .andExpect(content().string(containsString("http://127.0.0.1:5173/resources/js/global.js")))
+                .andExpect(content().string(containsString("http://127.0.0.1:5173/hello/frontend/hello.js")));
 
         mockMvc.perform(get("/monitor"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("monitor/templates/monitor_index"))
                 .andExpect(content().string(containsString("http://127.0.0.1:5173/@vite/client")))
-                .andExpect(content().string(containsString("http://127.0.0.1:5173/monitor/frontend/monitor.js")))
-                .andExpect(content().string(containsString("/css/global.css")))
-                .andExpect(content().string(containsString("/js/global.js")));
+                .andExpect(content().string(containsString("http://127.0.0.1:5173/resources/js/global.js")))
+                .andExpect(content().string(containsString("http://127.0.0.1:5173/monitor/frontend/monitor.js")));
 
         mockMvc.perform(get("/css/global.css"))
                 .andExpect(status().isOk());

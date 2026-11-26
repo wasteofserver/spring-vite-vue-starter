@@ -1,3 +1,9 @@
 :root {
     font-family: system-ui, sans-serif;
 }
+
+body {
+    margin: 200px 0 0 0;
+    background-color: #c0d5ff;
+    color: #2563eb;
+}

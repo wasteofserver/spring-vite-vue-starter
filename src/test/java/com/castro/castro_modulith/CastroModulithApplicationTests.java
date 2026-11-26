@@ -27,8 +27,8 @@ class CastroModulithApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("hello/templates/hello_index"))
                 .andExpect(content().string(containsString("Hello, world!")))
-                .andExpect(content().string(containsString("/css/global.css")))
-                .andExpect(content().string(containsString("/js/global.js")))
+                .andExpect(content().string(containsString("/vite/assets/global.css")))
+                .andExpect(content().string(containsString("/vite/assets/global.js")))
                 .andExpect(content().string(containsString("/vite/assets/hello.css")))
                 .andExpect(content().string(containsString("/vite/assets/hello.js")));
 
@@ -36,16 +36,16 @@ class CastroModulithApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("monitor/templates/monitor_index"))
                 .andExpect(content().string(containsString("Monitor Page")))
-                .andExpect(content().string(containsString("/css/global.css")))
-                .andExpect(content().string(containsString("/js/global.js")))
+                .andExpect(content().string(containsString("/vite/assets/global.css")))
+                .andExpect(content().string(containsString("/vite/assets/global.js")))
                 .andExpect(content().string(containsString("/vite/assets/monitor.css")))
                 .andExpect(content().string(containsString("/vite/assets/monitor.js")));
 
-        mockMvc.perform(get("/css/global.css"))
+        mockMvc.perform(get("/vite/assets/global.css"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("font-family")));
 
-        mockMvc.perform(get("/js/global.js"))
+        mockMvc.perform(get("/vite/assets/global.js"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("js-enabled")));
 

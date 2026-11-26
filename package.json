@@ -1,6 +1,7 @@
 {
   "name": "castro-modulith-frontend",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.js",
     "build": "vite build --config vite.config.js"

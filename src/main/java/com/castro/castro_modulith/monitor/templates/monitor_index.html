@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hello, Spring!</title>
-    <link rel="stylesheet" th:href="@{/css/global.css}">
-    <script defer th:src="@{/js/global.js}"></script>
 
+    <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
+
+    <!-- production files -->
     <link rel="stylesheet" th:if="${viteDevServerUrl == ''}" th:href="@{/vite/assets/monitor.css}">
     <script th:if="${viteDevServerUrl == ''}" type="module" th:src="@{/vite/assets/monitor.js}"></script>
 
-    <script th:if="${viteDevServerUrl != ''}" type="module" th:src="${viteDevServerUrl + '/@vite/client'}"></script>
+    <!-- dev files -->
     <script th:if="${viteDevServerUrl != ''}" type="module" th:src="${viteDevServerUrl + '/monitor/frontend/monitor.js'}"></script>
 </head>
 <body>
