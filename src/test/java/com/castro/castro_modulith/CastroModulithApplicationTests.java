@@ -23,20 +23,43 @@ class CastroModulithApplicationTests {
 
     @Test
     void rendersHelloWorldAndServesBuiltFrontendAssets() throws Exception {
-//        mockMvc.perform(get("/"))
-//                .andExpect(status().isOk())
-//                .andExpect(view().name("hello/templates/index"))
-//                .andExpect(content().string(containsString("Hello, world!")))
-//                .andExpect(content().string(containsString("/hello/assets/main.css")))
-//                .andExpect(content().string(containsString("/hello/assets/main.js")));
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("hello/templates/hello_index"))
+                .andExpect(content().string(containsString("Hello, world!")))
+                .andExpect(content().string(containsString("/css/global.css")))
+                .andExpect(content().string(containsString("/js/global.js")))
+                .andExpect(content().string(containsString("/vite/assets/hello.css")))
+                .andExpect(content().string(containsString("/vite/assets/hello.js")));
 
-//        mockMvc.perform(get("/hello/assets/main.css"))
-//                .andExpect(status().isOk())
-//                .andExpect(content().string(containsString("font-family")));
+        mockMvc.perform(get("/monitor"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("monitor/templates/monitor_index"))
+                .andExpect(content().string(containsString("Monitor Page")))
+                .andExpect(content().string(containsString("/css/global.css")))
+                .andExpect(content().string(containsString("/js/global.js")))
+                .andExpect(content().string(containsString("/vite/assets/monitor.css")))
+                .andExpect(content().string(containsString("/vite/assets/monitor.js")));
 
-//        mockMvc.perform(get("/hello/assets/main.js"))
-//                .andExpect(status().isOk())
-//                .andExpect(content().string(containsString("Hello from JavaScript!")));
+        mockMvc.perform(get("/css/global.css"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("font-family")));
+
+        mockMvc.perform(get("/js/global.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("js-enabled")));
+
+        mockMvc.perform(get("/vite/assets/hello.css"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/vite/assets/hello.js"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/vite/assets/monitor.css"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/vite/assets/monitor.js"))
+                .andExpect(status().isOk());
     }
 
     @Test
