@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hello, Spring!</title>
+    <link rel="stylesheet" th:if="${viteDevServerUrl == ''}" th:href="@{/vite/assets/monitor.css}">
+    <script th:if="${viteDevServerUrl == ''}" type="module" th:src="@{/vite/assets/monitor.js}"></script>
+
+    <script th:if="${viteDevServerUrl != ''}" type="module" th:src="${viteDevServerUrl + '/@vite/client'}"></script>
+    <script th:if="${viteDevServerUrl != ''}" type="module" th:src="${viteDevServerUrl + '/monitor/frontend/monitor.js'}"></script>
+</head>
+<body>
+<main class="greeting">
+    <p class="eyebrow">MONITOR PAGE</p>
+    <h1>Monitor Page</h1>
+    <a href="/">hello world page</a><br />
+    <a href="/monitor">monitor page</a>
+    <p>This page is rendered with Thymeleaf and styled and powered by Vite.</p>
+    <button id="greet-button" type="button">Say hello</button>
+    <p id="greeting-message" aria-live="polite"></p>
+
+</main>
+</body>
+</html>

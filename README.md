@@ -1,0 +1,49 @@
+# Castro Modulith Hello World
+
+A minimal Spring Boot application with a Spring Modulith `hello` module. The module keeps its controller, Thymeleaf template, JavaScript, and CSS together under `src/main/java/com/castro/castro_modulith/hello`.
+
+## Requirements
+
+- Java 17 or newer
+- Node.js 18.20.8 and npm 10.8.2 (the Maven build installs these versions locally)
+
+## Build and run
+
+The Maven build installs Node.js, runs the Vite production build, copies the module's template and generated assets into the application, and then packages everything:
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+Run the application with:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Open <http://localhost:8080> to see the Thymeleaf-rendered page.
+
+## Vite development server
+
+Install frontend dependencies and start Vite in one terminal:
+
+```powershell
+npm ci
+npm run dev
+```
+
+Start Spring Boot in another terminal with the Vite development URL configured:
+
+```powershell
+.\mvnw.cmd spring-boot:run '-Dspring-boot.run.arguments=--app.vite.dev-server-url=http://127.0.0.1:5173'
+```
+
+The page then loads the module-local JavaScript and CSS from Vite, including hot module replacement. Without this property, it uses the built assets packaged by Maven.
+
+## Tests
+
+```powershell
+.\mvnw.cmd test
+```
+
+The tests verify page rendering, production asset serving, and Spring Modulith module boundaries.
