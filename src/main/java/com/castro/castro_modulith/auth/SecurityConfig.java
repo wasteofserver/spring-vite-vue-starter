@@ -3,6 +3,7 @@ package com.castro.castro_modulith.auth;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -16,6 +17,16 @@ public class SecurityConfig {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Completely bypass Spring Security (little speed boost)
+     */
+    @Bean
+    WebSecurityCustomizer webSecurityCustomizer() {
+        return web -> web.ignoring().requestMatchers(
+                "/vite/assets/**"
+        );
+    }
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
         RequestMatcher setupAllowedOnlyWhenEmpty = request ->
@@ -25,8 +36,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(setupAllowedOnlyWhenEmpty).permitAll()
                         .requestMatchers(
-                                "/login",
-                                "/favicon.ico"
+                                "/login"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
