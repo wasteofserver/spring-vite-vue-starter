@@ -12,17 +12,23 @@
     <script th:if="${viteDevServerUrl == ''}" type="module" th:src="@{/vite/assets/hello.js}"></script>
 
     <!-- dev files -->
-    <script th:if="${viteDevServerUrl != ''}" type="module" th:src="${viteDevServerUrl + '/hello/frontend/hello.js'}"></script>
+    <script th:if="${viteDevServerUrl != ''}" type="module"
+            th:src="${viteDevServerUrl + '/hello/frontend/hello.js'}"></script>
 </head>
 <body>
 <main class="greeting">
     <p class="eyebrow">Spring Boot · Thymeleaf · Vite</p>
     <h1>Hello, world!</h1>
-    <a href="/">hello world page</a><br />
-    <a href="/monitor">monitor page</a>
+    <a href="/">hello world page</a><br/>
+    <a href="/monitor">monitor page</a><br/>
+
     <p>This page is rendered with Thymeleaf and styled and powered by Vite.</p>
     <button id="greet-button" type="button">Say hello</button>
     <p id="greeting-message" aria-live="polite"></p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
 
 </main>
 </body>
