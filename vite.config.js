@@ -60,6 +60,7 @@ export default defineConfig({
         cors: true,
     },
     build: {
+        manifest: true, // generate a manifest so spring can link cached names to actual names
         outDir: resolve(projectRoot, 'target/generated-resources/vite'),
         emptyOutDir: true,
         rollupOptions: {
@@ -69,8 +70,8 @@ export default defineConfig({
                 monitor: resolve(modulesRoot, 'monitor/frontend/monitor.js')
             },
             output: {
-                entryFileNames: 'assets/[name].js',
-                assetFileNames: 'assets/[name][extname]',
+                entryFileNames: 'assets/[name]-[hash].js',
+                assetFileNames: 'assets/[name]-[hash][extname]',
             },
         },
     },

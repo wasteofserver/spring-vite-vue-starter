@@ -7,16 +7,26 @@
 
     <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
 
-    <!-- production files -->
-    <link rel="stylesheet" th:if="${viteDevServerUrl == ''}" th:href="@{/vite/assets/hello.css}">
-    <script th:if="${viteDevServerUrl == ''}" type="module" th:src="@{/vite/assets/hello.js}"></script>
+    <!-- CSS - dev (not needed as file is also imported by js, but adding this here prevents initial jump -->
+    <link rel="stylesheet"
+          th:if="${viteDevServerUrl != ''}"
+          th:href="${viteDevServerUrl + '/hello/frontend/hello.css'}">
 
-    <!-- dev files -->
+    <!-- CSS - production files -->
+    <link rel="stylesheet"
+          th:if="${viteDevServerUrl == ''}"
+          th:each="href : ${vite.css('hello/frontend/hello.js')}"
+          th:href="${href}">
+
+    <!-- JavaScript - production and local files -->
     <script th:if="${viteDevServerUrl != ''}" type="module"
             th:src="${viteDevServerUrl + '/hello/frontend/hello.js'}"></script>
+    <script th:if="${viteDevServerUrl == ''}" type="module"
+            th:src="${vite.script('hello/frontend/hello.js')}"></script>
 </head>
 <body>
 <main class="greeting">
+
     <p class="eyebrow">Spring Boot · Thymeleaf · Vite</p>
     <h1>Hello, world!</h1>
     <a href="/">hello world page</a><br/>

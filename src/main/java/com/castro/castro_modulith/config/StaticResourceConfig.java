@@ -1,4 +1,4 @@
-package com.castro.castro_modulith.auth;
+package com.castro.castro_modulith.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;

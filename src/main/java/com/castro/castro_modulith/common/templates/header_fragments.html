@@ -2,11 +2,27 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
 <th:block th:fragment="globalAssets">
-    <link rel="stylesheet" th:if="${viteDevServerUrl == ''}" th:href="@{/vite/assets/global.css}">
-    <script th:if="${viteDevServerUrl == ''}" type="module" th:src="@{/vite/assets/global.js}"></script>
 
+    <!-- Vite development center loads only in development -->
     <script th:if="${viteDevServerUrl != ''}" type="module" th:src="${viteDevServerUrl + '/@vite/client'}"></script>
-    <script th:if="${viteDevServerUrl != ''}" type="module" th:src="${viteDevServerUrl + '/resources/js/global.js'}"></script>
+
+    <!-- CSS - dev (not needed as file is also imported by js, but adding this here prevents initial jump -->
+    <link rel="stylesheet"
+          th:if="${viteDevServerUrl != ''}"
+          th:href="${viteDevServerUrl + '/resources/css/global.css'}">
+
+    <!-- CSS - production -->
+    <link rel="stylesheet"
+          th:if="${viteDevServerUrl == ''}"
+          th:each="href : ${vite.css('../../../../resources/static/js/global.js')}"
+          th:href="${href}">
+
+    <!-- JavaScript - dev and production files -->
+    <script th:if="${viteDevServerUrl != ''}" type="module"
+            th:src="${viteDevServerUrl + '/resources/js/global.js'}"></script>
+    <script th:if="${viteDevServerUrl == ''}" type="module"
+            th:src="${vite.script('../../../../resources/static/js/global.js')}"></script>
+
 </th:block>
 </body>
 </html>

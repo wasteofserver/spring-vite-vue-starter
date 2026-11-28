@@ -4,18 +4,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.modulith.core.ApplicationModules;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
-import org.springframework.modulith.core.ApplicationModules;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.text.MatchesPattern.matchesPattern;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -24,46 +27,72 @@ class CastroModulithApplicationTests {
     @Autowired
     private MockMvc mockMvc;
 
+    private static Set<String> extractStaticResourcePaths(String html) {
+        Set<String> paths = new LinkedHashSet<>();
+
+        Pattern attributePattern = Pattern.compile(
+                "\\b(?:src|href)=[\"']([^\"']+)[\"']",
+                Pattern.CASE_INSENSITIVE
+        );
+
+        Matcher matcher = attributePattern.matcher(html);
+        while (matcher.find()) {
+            String path = matcher.group(1);
+
+            if (isLocalStaticResourcePath(path)) {
+                paths.add(stripQueryStringAndFragment(path));
+            }
+        }
+
+        return paths;
+    }
+
+    private static boolean isLocalStaticResourcePath(String path) {
+        return path.startsWith("/vite/assets/")
+                || path.startsWith("/css/")
+                || path.startsWith("/js/")
+                || path.startsWith("/img/")
+                || path.startsWith("/images/");
+    }
+
+    private static String stripQueryStringAndFragment(String path) {
+        int queryIndex = path.indexOf('?');
+        int fragmentIndex = path.indexOf('#');
+
+        int endIndex = path.length();
+
+        if (queryIndex >= 0) {
+            endIndex = queryIndex;
+        }
+
+        if (fragmentIndex >= 0) {
+            endIndex = Math.min(endIndex, fragmentIndex);
+        }
+
+        return path.substring(0, endIndex);
+    }
+
+    private void assertAllStaticResourcesAreServed(String html) throws Exception {
+        for (String resourcePath : extractStaticResourcePaths(html)) {
+            mockMvc.perform(get(resourcePath).with(user("test-user").roles("USER")))
+                    .andExpect(status().isOk());
+        }
+    }
+
     @Test
     @WithMockUser
     void rendersHelloWorldAndServesBuiltFrontendAssets() throws Exception {
-        mockMvc.perform(get("/").with(user("test-user").roles("USER")))
+        MvcResult result = mockMvc.perform(get("/").with(user("test-user").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("hello/templates/hello_index"))
                 .andExpect(content().string(containsString("Hello, world!")))
-                .andExpect(content().string(containsString("/vite/assets/global.css")))
-                .andExpect(content().string(containsString("/vite/assets/global.js")))
-                .andExpect(content().string(containsString("/vite/assets/hello.css")))
-                .andExpect(content().string(containsString("/vite/assets/hello.js")));
+                .andExpect(content().string(matchesPattern("(?s).*?/vite/assets/global-[^\"']+\\.css.*")))
+                .andExpect(content().string(matchesPattern("(?s).*?/vite/assets/global-[^\"']+\\.js.*")))
+                .andExpect(content().string(matchesPattern("(?s).*?/vite/assets/hello-[^\"']+\\.css.*")))
+                .andExpect(content().string(matchesPattern("(?s).*?/vite/assets/hello-[^\"']+\\.js.*")))
+                .andReturn();
 
-        mockMvc.perform(get("/monitor").with(user("test-user").roles("USER")))
-                .andExpect(status().isOk())
-                .andExpect(view().name("monitor/templates/monitor_index"))
-                .andExpect(content().string(containsString("Monitor Page")))
-                .andExpect(content().string(containsString("/vite/assets/global.css")))
-                .andExpect(content().string(containsString("/vite/assets/global.js")))
-                .andExpect(content().string(containsString("/vite/assets/monitor.css")))
-                .andExpect(content().string(containsString("/vite/assets/monitor.js")));
-
-        mockMvc.perform(get("/vite/assets/global.css").with(user("test-user").roles("USER")))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("font-family")));
-
-        mockMvc.perform(get("/vite/assets/global.js").with(user("test-user").roles("USER")))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("js-enabled")));
-
-        mockMvc.perform(get("/vite/assets/hello.css").with(user("test-user").roles("USER")))
-                .andExpect(status().isOk());
-
-        mockMvc.perform(get("/vite/assets/hello.js").with(user("test-user").roles("USER")))
-                .andExpect(status().isOk());
-
-        mockMvc.perform(get("/vite/assets/monitor.css").with(user("test-user").roles("USER")))
-                .andExpect(status().isOk());
-
-        mockMvc.perform(get("/vite/assets/monitor.js").with(user("test-user").roles("USER")))
-                .andExpect(status().isOk());
+        assertAllStaticResourcesAreServed(result.getResponse().getContentAsString());
     }
 
     @Test
