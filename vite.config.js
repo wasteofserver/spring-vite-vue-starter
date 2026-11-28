@@ -1,10 +1,23 @@
-import { fileURLToPath } from 'node:url';
-import { extname, resolve, normalize } from 'node:path';
-import { defineConfig } from 'vite';
+import {fileURLToPath} from 'node:url';
+import {extname, normalize, relative, resolve, sep} from 'node:path';
+import {defineConfig} from 'vite';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 const modulesRoot = resolve(projectRoot, 'src/main/java/com/castro/castro_modulith');
 const staticRoot = resolve(projectRoot, 'src/main/resources/static');
+
+function thymeleafTemplateReloadPlugin() {
+    return {
+        name: 'thymeleaf-template-reload',
+        handleHotUpdate({file, server}) {
+            const path = relative(modulesRoot, file);
+            if (!path.startsWith('..') && path.split(sep).includes('templates') && extname(path) === '.html') {
+                server.ws.send({type: 'full-reload'});
+                return [];
+            }
+        },
+    };
+}
 
 function springStaticResourcesPlugin() {
     return {
@@ -52,6 +65,7 @@ export default defineConfig({
     root: modulesRoot,
     plugins: [
         springStaticResourcesPlugin(),
+        thymeleafTemplateReloadPlugin(),
     ],
     server: {
         host: '127.0.0.1',
