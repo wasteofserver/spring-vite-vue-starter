@@ -25,21 +25,41 @@
     <script th:if="${viteDevServerUrl == ''}" type="module"
             th:src="${vite.script('monitor/frontend/monitor.js')}"></script>
 </head>
-<body>
-<main class="greeting">
 
-    <p class="eyebrow">MONITOR PAGE</p>
-    <h1>Monitor Page</h1>
-    <a href="/">hello world page</a><br/>
-    <a href="/monitor">monitor page</a><br/>
-    <p>This page is rendered with Thymeleaf and styled and powered by Vite.</p>
-    <button id="greet-button" type="button">Say hello</button>
-    <p id="greeting-message" aria-live="polite"></p>
+<body class="d-flex flex-column min-vh-100">
 
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Logout</button>
-    </form>
+<header class="bg-dark text-white p-3">
+    <h1 class="h4 mb-0">My App</h1>
+</header>
 
-</main>
+<div class="d-flex flex-grow-1">
+    <nav class="bg-light border-end p-3">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="/">Home</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/monitor">Monitor</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#">Settings</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="flex-grow-1 p-4">
+        <h1 class="display-4">Monitor Page</h1>
+
+        <button class="btn btn-primary" type="button">
+            Say hello
+        </button>
+    </main>
+</div>
+
+<footer class="castro-footer bg-castro text-center p-2">
+    <small>&copy; 2026 My App</small>
+</footer>
+
+<th:block th:replace="~{common/templates/header_fragments :: globalFooterAssets}"></th:block>
 </body>
 </html>

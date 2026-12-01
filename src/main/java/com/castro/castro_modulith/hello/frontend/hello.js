@@ -8,7 +8,8 @@ const greetingMessage = document.querySelector('#greeting-message');
 console.log("on hello page");
 
 greetButton.addEventListener('click', () => {
-    greetingMessage.textContent = 'Hello from JavaScript!';
+    // greetingMessage.textContent = 'Hello from JavaScript!';
+    greetingMessage.textContent = "\n" + greetingMessage.textContent + ' Hello!'
 });
 
 sayHello("from hello page");

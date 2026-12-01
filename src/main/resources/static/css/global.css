@@ -1,9 +1,17 @@
-:root {
-    font-family: system-ui, sans-serif;
+@import "castro-footer.css";
+
+.bg-castro {
+    background-color: #2563eb;
 }
 
-body {
-    margin: 200px 0 0 0;
-    background-color: #edf5ff;
+.bg-castro-dark {
+    background-color: #172554;
+}
+
+.bg-castro-light {
+    background-color: #f8fafc;
+}
+
+.text-castro {
     color: #2563eb;
 }

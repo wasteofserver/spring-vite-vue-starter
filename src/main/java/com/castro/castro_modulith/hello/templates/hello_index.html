@@ -25,22 +25,55 @@
     <script th:if="${viteDevServerUrl == ''}" type="module"
             th:src="${vite.script('hello/frontend/hello.js')}"></script>
 </head>
-<body>
-<main class="greeting">
 
-    <p class="eyebrow">Spring Boot · Thymeleaf · Vite</p>
-    <h1>Hello, world!</h1>
-    <a href="/">hello world page</a><br/>
-    <a href="/monitor">monitor page</a><br/>
+<body class="d-flex flex-column min-vh-100">
 
-    <p>This page is rendered with Thymeleaf and styled and powered by Vite.</p>
-    <button id="greet-button" type="button">Say hello</button>
-    <p id="greeting-message" aria-live="polite"></p>
+<header class="bg-dark text-white p-3">
+    <h1 class="h4 mb-0">My App</h1>
+</header>
 
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Logout</button>
-    </form>
+<div class="d-flex flex-grow-1">
+    <nav class="bg-light border-end p-3">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="/">Home</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/monitor">Monitor</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#">Settings</a>
+            </li>
+        </ul>
+    </nav>
 
-</main>
+    <main class="flex-grow-1 p-4">
+
+        <p class="eyebrow">Spring Boot · Thymeleaf · Vite</p>
+        <h1>Hello, world!</h1>
+        <a href="/">hello world page</a><br/>
+        <a href="/monitor">monitor page</a><br/>
+
+        <p>This page is rendered with Thymeleaf and styled and powered by Vite.</p>
+        <button class="btn btn-primary" id="greet-button" type="button">Say hello</button>
+        <p id="greeting-message" aria-live="polite"></p>
+
+        <form th:action="@{/logout}" method="post">
+            <button class="btn btn-primary" type="submit">Logout</button>
+        </form>
+
+    </main>
+</div>
+
+<footer class="castro-footer bg-castro text-center p-2">
+    <small>&copy; 2026 My App</small>
+</footer>
+
+<th:block th:replace="~{common/templates/header_fragments :: globalFooterAssets}"></th:block>
 </body>
 </html>
+
+
+
+
+
