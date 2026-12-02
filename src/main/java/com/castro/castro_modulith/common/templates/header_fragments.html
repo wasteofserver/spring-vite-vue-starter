@@ -11,19 +11,19 @@
     <!-- CSS - dev (not needed as file is also imported by js, but adding this here prevents initial jump -->
     <link rel="stylesheet"
           th:if="${viteDevServerUrl != ''}"
-          th:href="${viteDevServerUrl + '/resources/css/global.css'}">
+          th:href="${viteDevServerUrl + '/common/css/global.css'}">
 
     <!-- CSS - production -->
     <link rel="stylesheet"
           th:if="${viteDevServerUrl == ''}"
-          th:each="href : ${vite.css('../../../../resources/static/js/global.js')}"
+          th:each="href : ${vite.css('common/js/global.js')}"
           th:href="${href}">
 
     <!-- JavaScript - dev and production files -->
     <script th:if="${viteDevServerUrl != ''}" type="module"
-            th:src="${viteDevServerUrl + '/resources/js/global.js'}"></script>
+            th:src="${viteDevServerUrl + '/common/js/global.js'}"></script>
     <script th:if="${viteDevServerUrl == ''}" type="module"
-            th:src="${vite.script('../../../../resources/static/js/global.js')}"></script>
+            th:src="${vite.script('common/js/global.js')}"></script>
 
 </th:block>
 

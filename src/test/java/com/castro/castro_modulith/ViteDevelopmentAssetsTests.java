@@ -35,20 +35,15 @@ class ViteDevelopmentAssetsTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("hello/templates/hello_index"))
                 .andExpect(content().string(containsString("http://127.0.0.1:5173/@vite/client")))
-                .andExpect(content().string(containsString("http://127.0.0.1:5173/resources/js/global.js")))
+                .andExpect(content().string(containsString("http://127.0.0.1:5173/common/js/global.js")))
                 .andExpect(content().string(containsString("http://127.0.0.1:5173/hello/frontend/hello.js")));
 
         mockMvc.perform(get("/monitor").with(user("test-user").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("monitor/templates/monitor_index"))
                 .andExpect(content().string(containsString("http://127.0.0.1:5173/@vite/client")))
-                .andExpect(content().string(containsString("http://127.0.0.1:5173/resources/js/global.js")))
+                .andExpect(content().string(containsString("http://127.0.0.1:5173/common/js/global.js")))
                 .andExpect(content().string(containsString("http://127.0.0.1:5173/monitor/frontend/monitor.js")));
 
-        mockMvc.perform(get("/css/global.css").with(user("test-user").roles("USER")))
-                .andExpect(status().isOk());
-
-        mockMvc.perform(get("/js/global.js").with(user("test-user").roles("USER")))
-                .andExpect(status().isOk());
     }
 }

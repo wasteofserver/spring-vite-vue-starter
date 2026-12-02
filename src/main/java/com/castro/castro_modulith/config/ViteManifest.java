@@ -29,6 +29,7 @@ public class ViteManifest {
         this.resourceLoader = resourceLoader;
         this.objectMapper = objectMapper;
         this.manifestLocation = manifestLocation;
+
     }
 
     @PostConstruct
@@ -36,6 +37,10 @@ public class ViteManifest {
         Resource resource = resourceLoader.getResource(manifestLocation);
         try (InputStream is = resource.getInputStream()) {
             this.root = objectMapper.readTree(is);
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.err.println("You probably need to generate resources: 'bun.exe run build'");
+            System.exit(-1);
         }
     }
 

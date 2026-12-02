@@ -19,52 +19,52 @@ function thymeleafTemplateReloadPlugin() {
     };
 }
 
-function springStaticResourcesPlugin() {
-    return {
-        name: 'spring-static-resources',
-        configureServer(server) {
-            server.middlewares.use('/resources', async (request, response, next) => {
-                try {
-                    const requestUrl = request.url?.split('?')[0] ?? '';
-                    const resourcePath = decodeURIComponent(requestUrl.replace(/^\/+/, ''));
-                    const filePath = normalize(resolve(staticRoot, resourcePath));
-
-                    if (!filePath.startsWith(staticRoot)) {
-                        response.statusCode = 403;
-                        response.end('Forbidden');
-                        return;
-                    }
-
-                    const transformed = await server.transformRequest(filePath);
-
-                    if (!transformed) {
-                        next();
-                        return;
-                    }
-
-                    response.setHeader('Access-Control-Allow-Origin', '*');
-                    response.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-                    response.setHeader('Access-Control-Allow-Headers', '*');
-
-                    if (extname(filePath) === '.css') {
-                        response.setHeader('Content-Type', 'text/css');
-                    } else {
-                        response.setHeader('Content-Type', 'application/javascript');
-                    }
-
-                    response.end(transformed.code);
-                } catch (error) {
-                    next(error);
-                }
-            });
-        },
-    };
-}
+// function springStaticResourcesPlugin() {
+//     return {
+//         name: 'spring-static-resources',
+//         configureServer(server) {
+//             server.middlewares.use('/resources', async (request, response, next) => {
+//                 try {
+//                     const requestUrl = request.url?.split('?')[0] ?? '';
+//                     const resourcePath = decodeURIComponent(requestUrl.replace(/^\/+/, ''));
+//                     const filePath = normalize(resolve(staticRoot, resourcePath));
+//
+//                     if (!filePath.startsWith(staticRoot)) {
+//                         response.statusCode = 403;
+//                         response.end('Forbidden');
+//                         return;
+//                     }
+//
+//                     const transformed = await server.transformRequest(filePath);
+//
+//                     if (!transformed) {
+//                         next();
+//                         return;
+//                     }
+//
+//                     response.setHeader('Access-Control-Allow-Origin', '*');
+//                     response.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+//                     response.setHeader('Access-Control-Allow-Headers', '*');
+//
+//                     if (extname(filePath) === '.css') {
+//                         response.setHeader('Content-Type', 'text/css');
+//                     } else {
+//                         response.setHeader('Content-Type', 'application/javascript');
+//                     }
+//
+//                     response.end(transformed.code);
+//                 } catch (error) {
+//                     next(error);
+//                 }
+//             });
+//         },
+//     };
+// }
 
 export default defineConfig({
     root: modulesRoot,
     plugins: [
-        springStaticResourcesPlugin(),
+        // springStaticResourcesPlugin(),
         thymeleafTemplateReloadPlugin(),
     ],
     server: {
@@ -79,7 +79,8 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: {
             input: {
-                global: resolve(staticRoot, 'js/global.js'),
+                // global: resolve(staticRoot, 'js/global.js'),
+                global: resolve(modulesRoot, 'common/js/global.js'),
                 hello: resolve(modulesRoot, 'hello/frontend/hello.js'),
                 monitor: resolve(modulesRoot, 'monitor/frontend/monitor.js')
             },
