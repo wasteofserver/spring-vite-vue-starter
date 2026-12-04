@@ -33,7 +33,7 @@ public class ViteManifest {
     }
 
     @PostConstruct
-    void init() throws IOException {
+    void init() {
         Resource resource = resourceLoader.getResource(manifestLocation);
         try (InputStream is = resource.getInputStream()) {
             this.root = objectMapper.readTree(is);

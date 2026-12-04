@@ -4,10 +4,14 @@
   "type": "module",
   "packageManager": "bun@1.4.5",
   "scripts": {
-    "dev": "vite --config vite.config.js",
-    "build": "vite build --config vite.config.js"
+    "dev": "bun --bun vite --config vite.config.js",
+    "build": "bun --bun vite build --config vite.config.js"
   },
   "devDependencies": {
-    "vite": "6.4.1"
+    "@vitejs/plugin-vue": "^6.1.1",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "vue": "^3.5.46"
   }
 }

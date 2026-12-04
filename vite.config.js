@@ -1,10 +1,10 @@
 import {fileURLToPath} from 'node:url';
-import {extname, normalize, relative, resolve, sep} from 'node:path';
+import {extname, relative, resolve, sep} from 'node:path';
 import {defineConfig} from 'vite';
+import vue from '@vitejs/plugin-vue';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 const modulesRoot = resolve(projectRoot, 'src/main/java/com/castro/castro_modulith');
-const staticRoot = resolve(projectRoot, 'src/main/resources/static');
 
 function thymeleafTemplateReloadPlugin() {
     return {
@@ -19,52 +19,10 @@ function thymeleafTemplateReloadPlugin() {
     };
 }
 
-// function springStaticResourcesPlugin() {
-//     return {
-//         name: 'spring-static-resources',
-//         configureServer(server) {
-//             server.middlewares.use('/resources', async (request, response, next) => {
-//                 try {
-//                     const requestUrl = request.url?.split('?')[0] ?? '';
-//                     const resourcePath = decodeURIComponent(requestUrl.replace(/^\/+/, ''));
-//                     const filePath = normalize(resolve(staticRoot, resourcePath));
-//
-//                     if (!filePath.startsWith(staticRoot)) {
-//                         response.statusCode = 403;
-//                         response.end('Forbidden');
-//                         return;
-//                     }
-//
-//                     const transformed = await server.transformRequest(filePath);
-//
-//                     if (!transformed) {
-//                         next();
-//                         return;
-//                     }
-//
-//                     response.setHeader('Access-Control-Allow-Origin', '*');
-//                     response.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-//                     response.setHeader('Access-Control-Allow-Headers', '*');
-//
-//                     if (extname(filePath) === '.css') {
-//                         response.setHeader('Content-Type', 'text/css');
-//                     } else {
-//                         response.setHeader('Content-Type', 'application/javascript');
-//                     }
-//
-//                     response.end(transformed.code);
-//                 } catch (error) {
-//                     next(error);
-//                 }
-//             });
-//         },
-//     };
-// }
-
 export default defineConfig({
     root: modulesRoot,
     plugins: [
-        // springStaticResourcesPlugin(),
+        vue(),
         thymeleafTemplateReloadPlugin(),
     ],
     server: {
