@@ -1,6 +1,24 @@
-@import "castro-footer.css";
+@import "header.css";
+@import "sidebar.css";
+@import "footer.css";
 
-.castro-footer {
-    border: 1px none black;
-    border-top-style: solid;
+:root {
+    --color-primary: #3b5998;
+    --color-secondary: #8b9dc3;
+    --color-surface-muted: #dfe3ee;
+    --color-surface: #f7f7f7;
+    --color-white: #ffffff;
+    --color-text: #263247;
+    --color-deep-blue: #2D4373;
+    --color-brighter-blue: #4C6AA8;
+    --color-soft-blue-gray: #AAB7D0;
+    --color-border-gray: #C8D0E0;
+    --color-dark-text: #263247;
+    --color-muted-text: #5E6B82;
+    --color-success: #3E7C59;
+    --color-warning: #A66B1F;
+    --color-danger: #B44C4C;
+    --color-info: #3D7E9A;
 }
+
+
