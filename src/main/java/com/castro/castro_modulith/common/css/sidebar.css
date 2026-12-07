@@ -5,7 +5,8 @@
     transition: flex-basis 0.2s ease, padding 0.2s ease;
 }
 
-.app-sidebar[data-collapsed="true"] {
+.app-sidebar[data-collapsed="true"],
+html[data-sidebar-collapsed="true"] .app-sidebar {
     flex-basis: 4.5rem;
 }
 
@@ -43,10 +44,12 @@
     transition: transform 0.2s ease;
 }
 
-.app-sidebar[data-collapsed="true"] .app-sidebar__toggle-icon {
+.app-sidebar[data-collapsed="true"] .app-sidebar__toggle-icon,
+html[data-sidebar-collapsed="true"] .app-sidebar .app-sidebar__toggle-icon {
     transform: rotate(180deg);
 }
 
-.app-sidebar[data-collapsed="true"] .app-sidebar__label {
+.app-sidebar[data-collapsed="true"] .app-sidebar__label,
+html[data-sidebar-collapsed="true"] .app-sidebar .app-sidebar__label {
     display: none;
 }
