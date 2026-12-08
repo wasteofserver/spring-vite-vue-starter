@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--/* @thymesVar id="vite" type="com.castro.castro_modulith.config.ViteManifest" */-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login - Castro Home One</title>
+
+    <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
+
+    <!-- CSS - dev (not needed as file is also imported by js, but adding this here prevents initial jump -->
+    <link rel="stylesheet"
+          th:if="${viteDevServerUrl != ''}"
+          th:href="${viteDevServerUrl + '/auth/css/login.css'}">
+
+    <!-- CSS - production files -->
+    <link rel="stylesheet"
+          th:if="${viteDevServerUrl == ''}"
+          th:each="href : ${vite.css('auth/js/login.js')}"
+          th:href="${href}">
+
+    <!-- JavaScript - production and local files -->
+    <script th:if="${viteDevServerUrl != ''}" type="module"
+            th:src="${viteDevServerUrl + '/auth/js/login.js'}"></script>
+    <script th:if="${viteDevServerUrl == ''}" type="module"
+            th:src="${vite.script('auth/js/login.js')}"></script>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<header class="bg-dark text-white p-3">
+    <span class="home-title h4 mb-0">Castro Home One</span>
+</header>
+
+<div id="login-page" class="d-flex flex-grow-1">
+
+    <main class="flex-grow-1 p-4">
+
+        <p class="alert theme-warning" role="alert" th:if="${param.error}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-triangle-exclamation-point preview-icon"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            Invalid username or password.
+        </p>
+        <p class="alert theme-primary" role="alert" th:if="${param.logout}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out preview-icon"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
+            You have been logged out.
+        </p>
+        <p class="alert theme-success" role="alert" th:if="${param.created}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user preview-icon"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Account created! Please sign in.
+        </p>
+
+        <h4>Castro Home One</h4>
+
+
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <input id="username" name="username" type="text" class="form-control" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <input id="password" name="password" type="password" autocomplete="current-password" class="form-control" placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-arrow-right-enter preview-icon"><path d="M3 12h10"/><path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3"/><path d="m9 16 4-4-4-4"/></svg>
+                Sign in
+            </button>
+        </form>
+
+    </main>
+</div>
+
+<th:block th:replace="~{common/templates/footer_fragments :: footer}"></th:block>
+
+<th:block th:replace="~{common/templates/header_fragments :: globalFooterAssets}"></th:block>
+</body>
+</html>
+
+
+
+
+

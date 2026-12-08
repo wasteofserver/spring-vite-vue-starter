@@ -1,6 +1,6 @@
 .castro-footer {
     background-color: var(--color-deep-blue);
-    color: var(--color-surface);
-    font-family: sans-serif;
+    color: var(--color-surface-muted);
     border-top: 3px solid var(--color-border-gray);
+    font: 14px sans-serif;
 }

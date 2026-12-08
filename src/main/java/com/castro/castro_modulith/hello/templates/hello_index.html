@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Hello, Spring!</title>
+    <title>Main - Castro Home One</title>
 
     <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
 
@@ -29,7 +29,7 @@
 <body class="d-flex flex-column min-vh-100">
 
 <header class="bg-dark text-white p-3">
-    <span class="home-title h4 mb-0">Castro One</span>
+    <span class="home-title h4 mb-0">Castro Home One</span>
 </header>
 
 <div class="d-flex flex-grow-1">
@@ -56,9 +56,7 @@
     </main>
 </div>
 
-<footer class="castro-footer bg-castro text-center p-2">
-    <small>&copy; 2026 My App</small>
-</footer>
+<th:block th:replace="~{common/templates/footer_fragments :: footer}"></th:block>
 
 <th:block th:replace="~{common/templates/header_fragments :: globalFooterAssets}"></th:block>
 </body>

@@ -84,6 +84,7 @@ class CastroModulithApplicationTests {
     void rendersHelloWorldAndServesBuiltFrontendAssets() throws Exception {
         MvcResult result = mockMvc.perform(get("/").with(user("test-user").roles("USER")))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("name=\"_csrf\"")))
                 .andExpect(view().name("hello/templates/hello_index"))
                 .andExpect(content().string(containsString("Hello, world!")))
                 .andExpect(content().string(matchesPattern("(?s).*?/vite/assets/global-[^\"']+\\.css.*")))

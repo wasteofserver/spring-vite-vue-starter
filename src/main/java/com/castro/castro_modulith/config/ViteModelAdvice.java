@@ -17,4 +17,9 @@ public class ViteModelAdvice {
         return viteManifest;
     }
 
+    @ModelAttribute("pageGenerationTimer")
+    public PageGenerationTimer pageGenerationTimer() {
+        return new PageGenerationTimer();
+    }
+
 }
