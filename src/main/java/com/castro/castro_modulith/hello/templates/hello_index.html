@@ -28,9 +28,7 @@
 
 <body class="d-flex flex-column min-vh-100">
 
-<header class="bg-dark text-white p-3">
-    <span class="home-title h4 mb-0">Castro Home One</span>
-</header>
+<th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
 
 <div class="d-flex flex-grow-1">
     <th:block th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('home')}"></th:block>
@@ -48,10 +46,6 @@
 
         <button class="btn btn-primary" id="greet-button" type="button">Say hello</button>
         <p id="greeting-message" aria-live="polite"></p>
-
-        <form th:action="@{/logout}" method="post">
-            <button class="btn btn-primary" type="submit">Logout</button>
-        </form>
 
     </main>
 </div>

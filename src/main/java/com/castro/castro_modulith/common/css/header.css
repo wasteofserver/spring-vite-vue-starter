@@ -1,12 +1,88 @@
-header {
+.top-navbar {
     background-color: var(--color-deep-blue);
     color: var(--color-surface);
     font-family: sans-serif;
     border-bottom: 3px solid var(--color-border-gray);
-    /*margin-bottom: 20px;*/
-    /*height: 45px;*/
+    height: 48px;
 }
 
-header .home-title {
+.top-navbar .home-title {
     font-size: 20px;
+}
+
+.top-navbar .home-title a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.account-dropdown {
+    position: relative;
+}
+
+.account-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.account-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.account-trigger:hover,
+.account-dropdown[open] > .account-trigger {
+    background-color: var(--color-brighter-blue);
+}
+
+.account-avatar {
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 20%;
+    object-fit: cover;
+}
+
+.account-caret {
+    font-size: 0.75rem;
+}
+
+.account-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 1000;
+    min-width: 12rem;
+    padding: 0.35rem;
+    border: 1px solid var(--color-border-gray);
+    border-radius: 0.375rem;
+    background-color: var(--color-white);
+    box-shadow: 0 0.35rem 0.9rem rgb(0 0 0 / 18%);
+}
+
+.account-dropdown-menu a,
+.account-dropdown-menu button {
+    display: block;
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+}
+
+.account-dropdown-menu a:hover,
+.account-dropdown-menu button:hover,
+.account-dropdown-menu a:focus-visible,
+.account-dropdown-menu button:focus-visible {
+    background-color: var(--color-surface-muted);
+}
+
+.account-dropdown-menu form {
+    margin: 0;
 }
