@@ -73,7 +73,7 @@ class SessionRestartTests {
 
     private void assertAccountNavigation(String page) throws NoSuchAlgorithmException {
         assertTrue(page.contains("restart-user"), page);
-        assertTrue(page.contains("https://www.gravatar.com/avatar/" + sha256("restart@example.com") + "?d=identicon&amp;s=40"), page);
+        assertTrue(page.contains("https://www.gravatar.com/avatar/" + sha256("restart@example.com") + "?d=identicon&amp;s=30"), page);
         assertTrue(page.contains("System preferences"), page);
         assertTrue(page.contains("/system-preferences"), page);
         assertTrue(page.contains("Log out"), page);

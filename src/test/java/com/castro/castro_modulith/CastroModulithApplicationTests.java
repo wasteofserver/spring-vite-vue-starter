@@ -3,6 +3,7 @@ package com.castro.castro_modulith;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.modulith.core.ApplicationModules;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -26,6 +27,9 @@ class CastroModulithApplicationTests {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private BuildProperties buildProperties;
 
     private static Set<String> extractStaticResourcePaths(String html) {
         Set<String> paths = new LinkedHashSet<>();
@@ -101,6 +105,23 @@ class CastroModulithApplicationTests {
         mockMvc.perform(get("/"))
                 .andExpect(status().isFound())
                 .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    void rendersPomVersionInSharedFooter() throws Exception {
+        String version = buildProperties.getVersion();
+
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(version)));
+
+        mockMvc.perform(get("/").with(user("test-user").roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(version)));
+
+        mockMvc.perform(get("/monitor").with(user("test-user").roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(version)));
     }
 
     @Test

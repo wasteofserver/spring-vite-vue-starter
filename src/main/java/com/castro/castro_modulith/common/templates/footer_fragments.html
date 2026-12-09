@@ -1,6 +1,9 @@
 <th:block th:fragment="footer">
     <footer class="castro-footer bg-castro text-center p-2">
-        <small>castro home one · page generated in
-            <span th:text="${pageGenerationTimer.elapsedMilliseconds}">0.00 ms</span></small>
+        <small>
+            castro home one .
+            <span th:text="${appVersion}">unknown</span> .
+            page generated in <span th:text="${pageGenerationTimer.elapsedMilliseconds}">0.00 ms</span>
+        </small>
     </footer>
 </th:block>

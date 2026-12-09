@@ -3,4 +3,5 @@
     color: var(--color-surface-muted);
     border-top: 3px solid var(--color-border-gray);
     font: 14px sans-serif;
+    text-transform: lowercase;
 }
