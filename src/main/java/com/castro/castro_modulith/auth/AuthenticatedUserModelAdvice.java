@@ -23,23 +23,6 @@ public class AuthenticatedUserModelAdvice {
         this.userRepository = userRepository;
     }
 
-    @ModelAttribute
-    public void addAuthenticatedUser(Model model, Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated()
-                || authentication instanceof AnonymousAuthenticationToken) {
-            return;
-        }
-
-        String username = authentication.getName();
-        model.addAttribute("currentUsername", username);
-        String avatarUrl = userRepository.findByUsername(username)
-                .map(CastroUser::getEmail)
-                .filter(email -> email != null && !email.isBlank())
-                .map(AuthenticatedUserModelAdvice::gravatarUrl)
-                .orElse(DEFAULT_AVATAR_URL);
-        model.addAttribute("currentUserAvatarUrl", avatarUrl);
-    }
-
     private static String gravatarUrl(String email) {
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
         try {
@@ -49,5 +32,28 @@ public class AuthenticatedUserModelAdvice {
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is not available", exception);
         }
+    }
+
+    @ModelAttribute
+    public void addAuthenticatedUser(Model model, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            return;
+        }
+
+        String username = authentication.getName();
+        model.addAttribute("currentUsername", username);
+        var currentUser = userRepository.findByUsername(username);
+        model.addAttribute("currentUserIsAdmin", currentUser
+                .map(CastroUser::getRole)
+                .map(role -> ("ADMIN".equalsIgnoreCase(role)
+                        || "ROLE_ADMIN".equalsIgnoreCase(role)))
+                .orElse(false));
+        String avatarUrl = currentUser
+                .map(CastroUser::getEmail)
+                .filter(email -> !email.isBlank())
+                .map(AuthenticatedUserModelAdvice::gravatarUrl)
+                .orElse(DEFAULT_AVATAR_URL);
+        model.addAttribute("currentUserAvatarUrl", avatarUrl);
     }
 }

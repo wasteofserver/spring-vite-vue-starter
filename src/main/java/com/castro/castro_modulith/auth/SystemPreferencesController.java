@@ -1,0 +1,79 @@
+package com.castro.castro_modulith.auth;
+
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/system-preferences")
+public class SystemPreferencesController {
+
+    private final String viteDevServerUrl;
+
+    private final UserAdministrationService userAdministrationService;
+
+    public SystemPreferencesController(UserAdministrationService userAdministrationService, @Value("${app.vite.dev-server-url:}") String viteDevServerUrl) {
+        this.userAdministrationService = userAdministrationService;
+        this.viteDevServerUrl = viteDevServerUrl;
+    }
+
+    @GetMapping
+    public String users(@ModelAttribute("form") UserCreationForm form, Model model) {
+        model.addAttribute("viteDevServerUrl", viteDevServerUrl);
+        model.addAttribute("users", userAdministrationService.listUsers());
+        return "auth/templates/system_preferences_users";
+    }
+
+    @PostMapping
+    public String createUser(@Valid @ModelAttribute("form") UserCreationForm form,
+                             BindingResult bindingResult,
+                             Model model,
+                             RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            return renderUsersPage(form, model);
+        }
+
+        try {
+            userAdministrationService.createUser(form);
+        } catch (UserAdministrationService.UserAlreadyExistsException exception) {
+            bindingResult.reject("user.exists", exception.getMessage());
+            return renderUsersPage(form, model);
+        } catch (DataIntegrityViolationException exception) {
+            bindingResult.reject("user.exists", "An account with that username or email already exists.");
+            return renderUsersPage(form, model);
+        }
+
+        redirectAttributes.addFlashAttribute("successMessage", "User created successfully.");
+        return "redirect:/system-preferences";
+    }
+
+    @PostMapping("/users/{userId}/disable")
+    public String disableUser(@PathVariable Long userId, @AuthenticationPrincipal UserDetails currentUser,
+                              RedirectAttributes redirectAttributes) {
+        try {
+            userAdministrationService.disableUser(userId, currentUser.getUsername());
+            redirectAttributes.addFlashAttribute("successMessage", "User disabled.");
+        } catch (UserAdministrationService.UserAdministrationException exception) {
+            redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return "redirect:/system-preferences";
+    }
+
+    private String renderUsersPage(UserCreationForm form, Model model) {
+        form.clearPassword();
+        model.addAttribute("viteDevServerUrl", viteDevServerUrl);
+        model.addAttribute("users", userAdministrationService.listUsers());
+        return "auth/templates/system_preferences_users";
+    }
+}

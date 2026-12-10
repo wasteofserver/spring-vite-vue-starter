@@ -1,0 +1,7 @@
+/* Add .sortable to a table and data-sort to a th and table col becomes sortable
+   Works for simple tables, on complex ones we'll use a more fine tuned solution
+ */
+.sortable th[data-sort] { cursor: pointer; user-select: none; white-space: nowrap; }
+.sortable th[data-sort]::after { content: " \21C5"; opacity: .15; }
+.sortable th[aria-sort="ascending"]::after { content: " \25B2"; opacity: .25; }
+.sortable th[aria-sort="descending"]::after { content: " \25BC"; opacity: .25; }

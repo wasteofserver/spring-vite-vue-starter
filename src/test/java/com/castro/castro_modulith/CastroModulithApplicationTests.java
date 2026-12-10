@@ -1,11 +1,15 @@
 package com.castro.castro_modulith;
 
+import com.castro.castro_modulith.auth.CastroUser;
+import com.castro.castro_modulith.auth.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.info.BuildProperties;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.modulith.core.ApplicationModules;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -21,7 +25,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:sqlite:file:application-tests?mode=memory&cache=shared")
 @AutoConfigureMockMvc
 class CastroModulithApplicationTests {
 
@@ -30,6 +34,12 @@ class CastroModulithApplicationTests {
 
     @Autowired
     private BuildProperties buildProperties;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private static Set<String> extractStaticResourcePaths(String html) {
         Set<String> paths = new LinkedHashSet<>();
@@ -74,6 +84,25 @@ class CastroModulithApplicationTests {
         }
 
         return path.substring(0, endIndex);
+    }
+
+    @BeforeEach
+    void ensureMockUsersExist() {
+        ensureUser("test-user");
+        ensureUser("user");
+    }
+
+    private void ensureUser(String username) {
+        if (userRepository.existsByUsername(username)) {
+            return;
+        }
+        CastroUser user = new CastroUser();
+        user.setUsername(username);
+        user.setEmail(username + "@example.com");
+        user.setName(username);
+        user.setPasswordHash(passwordEncoder.encode("password"));
+        user.setRole("USER");
+        userRepository.save(user);
     }
 
     private void assertAllStaticResourcesAreServed(String html) throws Exception {

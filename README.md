@@ -12,6 +12,10 @@ A minimal Spring Boot application with a Spring Modulith `hello` module. The mod
 Start dev server and then start application with `-Dspring.profiles.active=dev`
 
 ```bash
+# generate needed manifest.json
+bun run build
+
+# run in dev mode
 bun dev
 ```
 

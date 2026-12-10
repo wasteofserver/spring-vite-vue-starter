@@ -3,6 +3,74 @@
 @import "footer.css";
 
 :root {
+    /* Primary: your blues */
+    --bs-primary-base: var(--color-primary);
+    --bs-primary-bg: var(--color-primary);
+    --bs-primary-fg: var(--color-primary);
+    --bs-primary-fg-emphasis: var(--color-deep-blue);
+    --bs-primary-bg-subtle: var(--color-surface-muted);
+    --bs-primary-bg-muted: var(--color-border-gray);
+    --bs-primary-border: var(--color-soft-blue-gray);
+    --bs-primary-focus-ring: color-mix(in srgb, var(--color-primary) 50%, white);
+    --bs-primary-contrast: var(--color-white);
+
+    /* Secondary */
+    --bs-secondary-base: var(--color-secondary);
+    --bs-secondary-bg: var(--color-muted-text);
+    --bs-secondary-fg: var(--color-muted-text);
+    --bs-secondary-fg-emphasis: var(--color-dark-text);
+    --bs-secondary-bg-subtle: var(--color-surface-muted);
+    --bs-secondary-bg-muted: var(--color-border-gray);
+    --bs-secondary-border: var(--color-soft-blue-gray);
+    --bs-secondary-focus-ring: color-mix(in srgb, var(--color-secondary) 50%, white);
+    --bs-secondary-contrast: var(--color-white);
+
+    /* Success */
+    --bs-success-base: var(--color-success);
+    --bs-success-bg: var(--color-success);
+    --bs-success-fg: color-mix(in srgb, var(--color-success) 80%, black);
+    --bs-success-fg-emphasis: color-mix(in srgb, var(--color-success) 70%, black);
+    --bs-success-bg-subtle: color-mix(in srgb, var(--color-success) 22%, white);
+    --bs-success-bg-muted: color-mix(in srgb, var(--color-success) 25%, white);
+    --bs-success-border: color-mix(in srgb, var(--color-success) 70%, white);
+    --bs-success-focus-ring: color-mix(in srgb, var(--color-success) 50%, white);
+    --bs-success-contrast: var(--color-white);
+
+    /* Warning */
+    --bs-warning-base: var(--color-warning);
+    --bs-warning-bg: var(--color-warning);
+    --bs-warning-fg: var(--color-warning);
+    --bs-warning-fg-emphasis: color-mix(in srgb, var(--color-warning) 70%, black);
+    --bs-warning-bg-subtle: color-mix(in srgb, var(--color-warning) 12%, white);
+    --bs-warning-bg-muted: color-mix(in srgb, var(--color-warning) 25%, white);
+    --bs-warning-border: color-mix(in srgb, var(--color-warning) 45%, white);
+    --bs-warning-focus-ring: color-mix(in srgb, var(--color-warning) 50%, white);
+    --bs-warning-contrast: var(--color-white);
+
+    /* Danger */
+    --bs-danger-base: var(--color-danger);
+    --bs-danger-bg: var(--color-danger);
+    --bs-danger-fg: var(--color-danger);
+    --bs-danger-fg-emphasis: color-mix(in srgb, var(--color-danger) 70%, black);
+    --bs-danger-bg-subtle: color-mix(in srgb, var(--color-danger) 12%, white);
+    --bs-danger-bg-muted: color-mix(in srgb, var(--color-danger) 25%, white);
+    --bs-danger-border: color-mix(in srgb, var(--color-danger) 45%, white);
+    --bs-danger-focus-ring: color-mix(in srgb, var(--color-danger) 50%, white);
+    --bs-danger-contrast: var(--color-white);
+
+    /* Info */
+    --bs-info-base: var(--color-info);
+    --bs-info-bg: var(--color-info);
+    --bs-info-fg: var(--color-info);
+    --bs-info-fg-emphasis: color-mix(in srgb, var(--color-info) 70%, black);
+    --bs-info-bg-subtle: color-mix(in srgb, var(--color-info) 12%, white);
+    --bs-info-bg-muted: color-mix(in srgb, var(--color-info) 25%, white);
+    --bs-info-border: color-mix(in srgb, var(--color-info) 45%, white);
+    --bs-info-focus-ring: color-mix(in srgb, var(--color-info) 50%, white);
+    --bs-info-contrast: var(--color-white);
+}
+
+:root {
     --color-primary: #3b5998;
     --color-secondary: #8b9dc3;
     --color-surface-muted: #dfe3ee;
@@ -23,4 +91,32 @@
     --color-info: #3D7E9A;
 }
 
+.title-spacer {
+    display: inline-block;
+    padding: 0.5rem 1rem 0.5rem 0rem;
+    margin: 0 0 1.5rem;
+    color: var(--color-primary);
+    border-bottom: 1px solid var(--color-surface-muted);
+}
 
+.table th {
+    background-color: var(--color-surface-muted);
+}
+
+/**
+ Adds a bit of space to w-auto tables
+ */
+.table-spaced th,
+.table-spaced td {
+    padding-inline: 2rem;
+}
+
+.table-spaced th:first-child,
+.table-spaced td:first-child {
+    padding-inline-start: .5rem;
+}
+
+.table-spaced th:last-child,
+.table-spaced td:last-child {
+    padding-inline-end: .5rem;
+}

@@ -7,10 +7,12 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.net.CookieManager;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -39,6 +41,7 @@ class SessionRestartTests {
             user.setEmail("Restart@Example.com");
             user.setName("Restart User");
             user.setPasswordHash(context.getBean(PasswordEncoder.class).encode("password"));
+            user.setRole("ADMIN");
             context.getBean(UserRepository.class).save(user);
 
             String base = baseUrl(context);
@@ -71,6 +74,59 @@ class SessionRestartTests {
         }
     }
 
+    @Test
+    void disablingAUserRevokesTheirPersistentSession() throws Exception {
+        String database = directory.resolve("disabled-sessions.db").toString();
+        CookieManager adminCookies = new CookieManager();
+        CookieManager traderCookies = new CookieManager();
+        HttpClient adminClient = HttpClient.newBuilder().cookieHandler(adminCookies).build();
+        HttpClient traderClient = HttpClient.newBuilder().cookieHandler(traderCookies).build();
+
+        try (ConfigurableApplicationContext context = start(database)) {
+            PasswordEncoder passwordEncoder = context.getBean(PasswordEncoder.class);
+            CastroUser admin = createUser("admin", "admin@example.com", "ADMIN", passwordEncoder);
+            CastroUser trader = createUser("trader", "trader@example.com", "USER", passwordEncoder);
+            context.getBean(UserRepository.class).save(admin);
+            context.getBean(UserRepository.class).save(trader);
+
+            String base = baseUrl(context);
+            login(adminClient, base, "admin", "password");
+            login(traderClient, base, "trader", "password");
+            String traderHome = getPage(traderClient, base, "/");
+            assertTrue(traderHome.contains("trader"), traderHome);
+            assertTrue(traderHome.contains("Log out"), traderHome);
+            assertFalse(traderHome.contains("System preferences"), traderHome);
+
+            JdbcTemplate jdbcTemplate = context.getBean(JdbcTemplate.class);
+            assertTrue(jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", Integer.class, "trader") > 0);
+
+            String preferencesPage = getPage(adminClient, base, "/system-preferences");
+            String csrfToken = csrfToken(preferencesPage);
+            HttpResponse<String> disable = adminClient.send(HttpRequest.newBuilder(
+                            URI.create(base + "/system-preferences/users/" + trader.getId() + "/disable"))
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString("_csrf=" + encode(csrfToken)))
+                    .build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(302, disable.statusCode());
+            assertEquals("/system-preferences", disable.headers().firstValue("Location").orElseThrow());
+            assertEquals(0, jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", Integer.class, "trader"));
+
+            HttpResponse<String> revokedSession = getPageResponse(traderClient, base, "/");
+            assertEquals(302, revokedSession.statusCode());
+            assertEquals("/login", revokedSession.headers().firstValue("Location").orElseThrow());
+
+            String loginToken = csrfToken(getPage(traderClient, base, "/login"));
+            HttpResponse<String> disabledLogin = traderClient.send(HttpRequest.newBuilder(URI.create(base + "/login"))
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString("username=trader&password=password&_csrf=" + encode(loginToken)))
+                    .build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(302, disabledLogin.statusCode());
+            assertEquals("/login?error", disabledLogin.headers().firstValue("Location").orElseThrow());
+        }
+    }
+
     private void assertAccountNavigation(String page) throws NoSuchAlgorithmException {
         assertTrue(page.contains("restart-user"), page);
         assertTrue(page.contains("https://www.gravatar.com/avatar/" + sha256("restart@example.com") + "?d=identicon&amp;s=30"), page);
@@ -84,6 +140,37 @@ class SessionRestartTests {
         byte[] digest = MessageDigest.getInstance("SHA-256")
                 .digest(value.trim().toLowerCase(java.util.Locale.ROOT).getBytes(StandardCharsets.UTF_8));
         return java.util.HexFormat.of().formatHex(digest);
+    }
+
+    private CastroUser createUser(String username, String email, String role, PasswordEncoder passwordEncoder) {
+        CastroUser user = new CastroUser();
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setName(username);
+        user.setPasswordHash(passwordEncoder.encode("password"));
+        user.setRole(role);
+        return user;
+    }
+
+    private void login(HttpClient client, String base, String username, String password) throws Exception {
+        String token = csrfToken(getPage(client, base, "/login"));
+        HttpResponse<String> response = client.send(HttpRequest.newBuilder(URI.create(base + "/login"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString("username=" + encode(username)
+                        + "&password=" + encode(password) + "&_csrf=" + encode(token)))
+                .build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(302, response.statusCode());
+        assertEquals("/", response.headers().firstValue("Location").orElseThrow());
+    }
+
+    private String csrfToken(String page) {
+        Matcher matcher = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(page);
+        assertTrue(matcher.find(), page);
+        return matcher.group(1);
+    }
+
+    private String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     private ConfigurableApplicationContext start(String database) {

@@ -42,11 +42,11 @@ public class SetupController {
         }
 
         if (userRepository.existsByUsername(form.username())) {
-            bindingResult.rejectValue("username", "username.exists", "Username is already used");
+            bindingResult.rejectValue("username", "username.exists", "Username is already taken");
         }
 
         if (userRepository.existsByEmail(form.email())) {
-            bindingResult.rejectValue("email", "email.exists", "Email is already used");
+            bindingResult.rejectValue("email", "email.exists", "Email is already taken");
         }
 
         if (bindingResult.hasErrors()) {

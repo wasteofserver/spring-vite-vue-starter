@@ -40,6 +40,7 @@ export default defineConfig({
                 // global: resolve(staticRoot, 'js/global.js'),
                 global: resolve(modulesRoot, 'common/js/global.js'),
                 login: resolve(modulesRoot, 'auth/js/login.js'),
+                system_preferences: resolve(modulesRoot, 'auth/js/system_preferences.js'),
                 hello: resolve(modulesRoot, 'hello/frontend/hello.js'),
                 monitor: resolve(modulesRoot, 'monitor/frontend/monitor.js')
             },

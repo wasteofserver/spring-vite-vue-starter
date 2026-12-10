@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--/* @thymesVar id="vite" type="com.castro.castro_modulith.config.ViteManifest" */-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>System preferences - Castro Home One</title>
+
+    <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
+
+    <!-- CSS - dev (not needed as file is also imported by js, but adding this here prevents initial jump -->
+    <link rel="stylesheet"
+          th:if="${viteDevServerUrl != ''}"
+          th:href="${viteDevServerUrl + '/auth/css/system_preferences.css'}">
+
+    <!-- CSS - production files -->
+    <link rel="stylesheet"
+          th:if="${viteDevServerUrl == ''}"
+          th:each="href : ${vite.css('auth/js/system_preferences.js')}"
+          th:href="${href}">
+
+    <!-- JavaScript - production and local files -->
+    <script th:if="${viteDevServerUrl != ''}" type="module"
+            th:src="${viteDevServerUrl + '/auth/js/system_preferences.js'}"></script>
+    <script th:if="${viteDevServerUrl == ''}" type="module"
+            th:src="${vite.script('auth/js/system_preferences.js')}"></script>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
+
+<div class="d-flex flex-grow-1">
+    <th:block
+            th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('system-preferences')}"></th:block>
+
+    <main class="flex-grow-1 p-4">
+        <p class="eyebrow">System preferences</p>
+        <!--        <h1>Users</h1>-->
+        <!--        <p>Manage team access to Castro.</p>-->
+
+        <div class="alert theme-success" role="status" th:if="${successMessage}">
+            <p th:text="${successMessage}"></p>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="alert theme-danger" role="alert" th:if="${errorMessage}">
+            <p th:text="${errorMessage}"></p>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <section class="mb-5" aria-labelledby="add-user-heading">
+            <h2 id="add-user-heading" class="title-spacer">Add New User</h2>
+            <form th:action="@{/system-preferences}" th:object="${form}" method="post">
+
+                <div class="row g-3 align-items-center mb-3">
+                    <label class="sm:col-1 col-form-label text-end" for="name">Name</label>
+                    <div class="sm:col-2">
+                        <input class="form-control" id="name" type="text"
+                               th:field="*{name}" th:errorclass="is-invalid"
+                               th:aria-describedby="${#fields.hasErrors('name')} ? 'nameFeedback'" required>
+                        <div id="nameFeedback" class="invalid-feedback"
+                             th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-center mb-3">
+                    <label class="sm:col-1 col-form-label text-end" for="username">Username</label>
+                    <div class="sm:col-2">
+                        <input class="form-control" id="username" type="text"
+                               th:field="*{username}" th:errorclass="is-invalid"
+                               th:aria-describedby="${#fields.hasErrors('username')} ? 'usernameFeedback'" required>
+                        <div id="usernameFeedback" class="invalid-feedback"
+                             th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-center mb-3">
+                    <label class="sm:col-1 col-form-label text-end" for="email">Email</label>
+                    <div class="sm:col-2">
+                        <input class="form-control" id="email" type="email"
+                               th:field="*{email}" th:errorclass="is-invalid"
+                               th:aria-describedby="${#fields.hasErrors('email')} ? 'emailFeedback'" required>
+                        <div id="emailFeedback" class="invalid-feedback"
+                             th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-center mb-3">
+                    <label class="sm:col-1 col-form-label text-end" for="password">Password</label>
+                    <div class="sm:col-2">
+                        <input class="form-control" id="password" type="password"
+                               th:field="*{password}" th:errorclass="is-invalid"
+                               th:aria-describedby="${#fields.hasErrors('password')} ? 'passwordFeedback'" required>
+                        <div id="passwordFeedback" class="invalid-feedback"
+                             th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-center mb-3">
+                    <label class="sm:col-1 col-form-label text-end" for="role">Role</label>
+                    <div class="sm:col-2">
+                        <select class="form-control" id="role"
+                                th:field="*{role}" th:errorclass="is-invalid"
+                                th:aria-describedby="${#fields.hasErrors('role')} ? 'roleFeedback'">
+                            <option value="ADMIN">Admin</option>
+                            <option value="USER">User</option>
+                        </select>
+                        <div id="roleFeedback" class="invalid-feedback"
+                             th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+                    </div>
+                </div>
+
+                <div th:if="${#fields.hasGlobalErrors()}" class="row g-3 mb-3">
+                    <div class="sm:col-1"></div>
+                    <div class="sm:col-2">
+                        <div class="alert theme-danger" role="alert">
+                            <div>
+                                <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="sm:col-1"></div>
+                    <div class="sm:col-2 text-end">
+                        <button class="btn-solid theme-primary" type="submit">Add user</button>
+<!--                        <button class="btn-solid theme-secondary" type="submit">Add user</button>-->
+                    </div>
+                </div>
+
+            </form>
+        </section>
+
+        <section aria-labelledby="user-list-heading">
+            <h2 id="user-list-heading" class="title-spacer">Current Team users</h2>
+            <div class="table-responsive">
+                <table class="table align-middle w-auto table-spaced sortable">
+                    <thead>
+                    <tr>
+                        <th scope="col" data-sort>Name</th>
+                        <th scope="col" data-sort>Username</th>
+                        <th scope="col" data-sort>Email</th>
+                        <th scope="col" data-sort>Role</th>
+                        <th scope="col" data-sort>Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.name}">Name</td>
+                        <td th:text="${user.username}">username</td>
+                        <td th:text="${user.email}">user@example.com</td>
+                        <td th:text="${user.role}">USER</td>
+                        <td>
+                            <span th:if="${user.enabled}" class="badge text-bg-success">Enabled</span>
+                            <span th:unless="${user.enabled}" class="badge text-bg-secondary">Disabled</span>
+                        </td>
+                        <td>
+                            <form th:if="${user.enabled and user.username != currentUsername}"
+                                  th:action="@{/system-preferences/users/{userId}/disable(userId=${user.id})}"
+                                  method="post">
+                                <button class="btn btn-outline-danger btn-sm" type="submit">Disable</button>
+                            </form>
+                            <span th:if="${user.enabled and user.username == currentUsername}">Current account</span>
+                            <span th:unless="${user.enabled}">—</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<th:block th:replace="~{common/templates/footer_fragments :: footer}"></th:block>
+<th:block th:replace="~{common/templates/header_fragments :: globalFooterAssets}"></th:block>
+</body>
+</html>
