@@ -58,6 +58,7 @@ public class SecurityConfig {
                 .addFilterAfter(eagerCsrfTokenFilter(), CsrfFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/vite/assets/**").permitAll()
+                        .requestMatchers("/favicon.ico", "/images/**").permitAll()
                         .requestMatchers(setupAllowedOnlyWhenEmpty).permitAll()
                         .requestMatchers("/system-preferences", "/system-preferences/**").hasRole("ADMIN")
                         .requestMatchers(

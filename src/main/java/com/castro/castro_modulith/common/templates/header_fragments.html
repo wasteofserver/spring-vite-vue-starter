@@ -35,7 +35,12 @@
 
 <th:block th:fragment="topNavbar">
     <header class="top-navbar d-flex align-items-center justify-content-between px-3 py-2">
-        <span class="home-title h4 mb-0"><a href="/">Castro Home One</a></span>
+        <span class="home-title h4 mb-0">
+            <a href="/">
+                <img style="opacity: .3" class="login-logo ms-0" th:src="@{/images/castro_home_one_navbar.png}" width="30px">
+                Castro Home One
+            </a>
+        </span>
 
         <details class="account-dropdown" th:if="${currentUsername != null}">
             <summary class="account-trigger">

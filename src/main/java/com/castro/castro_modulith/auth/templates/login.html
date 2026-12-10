@@ -47,23 +47,22 @@
             Account created! Please sign in.
         </p>
 
-        <h4>Castro Home One</h4>
+        <div class="login-content">
+            <img class="login-logo" th:src="@{/images/castro_home_one_login.png}" alt="Castro Home One">
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <input id="username" name="username" type="text" autocomplete="username" class="form-control" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <input id="password" name="password" type="password" autocomplete="current-password" class="form-control" placeholder="Enter password" required>
+                </div>
 
-
-
-        <form th:action="@{/login}" method="post">
-            <div class="form-group">
-                <input id="username" name="username" type="text" autocomplete="username" class="form-control" placeholder="Enter username">
-            </div>
-            <div class="form-group">
-                <input id="password" name="password" type="password" autocomplete="current-password" class="form-control" placeholder="Enter password" required>
-            </div>
-
-            <button type="submit" class="btn btn-primary">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-arrow-right-enter preview-icon"><path d="M3 12h10"/><path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3"/><path d="m9 16 4-4-4-4"/></svg>
-                Sign in
-            </button>
-        </form>
+                <button type="submit" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-arrow-right-enter preview-icon"><path d="M3 12h10"/><path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3"/><path d="m9 16 4-4-4-4"/></svg>
+                    Sign in
+                </button>
+            </form>
+        </div>
 
     </main>
 </div>

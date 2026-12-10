@@ -46,14 +46,22 @@ body::after {
 
 
 #login-page {
-    width: min(400px, 100%);
+    width: min(460px, 100%);
     align-items: center;
     margin: 0 auto;
 }
 
-#login-page h4 {
-    margin-bottom: 20px;
-    color: var(--color-deep-blue);
+#login-page .login-content {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+}
+
+#login-page .login-logo {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 #login-page main {
@@ -72,5 +80,14 @@ body::after {
 @media (max-width: 480px) {
     #login-page main {
         padding: 28px;
+    }
+
+    #login-page .login-content {
+        grid-template-columns: 1fr;
+    }
+
+    #login-page .login-logo {
+        width: min(140px, 100%);
+        margin: 0 auto;
     }
 }
