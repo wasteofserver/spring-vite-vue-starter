@@ -2,39 +2,181 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Create first user</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Setup - Castro Home One</title>
+
+    <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
+
+    <!-- CSS - dev (not needed as file is also imported by js, but adding this here prevents initial jump -->
+    <link rel="stylesheet"
+          th:if="${viteDevServerUrl != ''}"
+          th:href="${viteDevServerUrl + '/auth/css/login.css'}">
+
+    <!-- CSS - production files -->
+    <link rel="stylesheet"
+          th:if="${viteDevServerUrl == ''}"
+          th:each="href : ${vite.css('auth/js/login.js')}"
+          th:href="${href}">
+
+    <!-- JavaScript - production and local files -->
+    <script th:if="${viteDevServerUrl != ''}" type="module"
+            th:src="${viteDevServerUrl + '/auth/js/login.js'}"></script>
+    <script th:if="${viteDevServerUrl == ''}" type="module"
+            th:src="${vite.script('auth/js/login.js')}"></script>
 </head>
-<body>
-<h1>Create first user</h1>
 
-<p>No users exist yet. Create the first admin user.</p>
+<body class="d-flex flex-column min-vh-100">
 
-<form th:action="@{/setup}" th:object="${form}" method="post">
-    <div>
-        <label for="username">Username</label>
-        <input id="username" type="text" th:field="*{username}" required>
-        <div th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
-    </div>
+<th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
 
-    <div>
-        <label for="email">Email</label>
-        <input id="email" type="email" th:field="*{email}" required>
-        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
-    </div>
+<div id="login-page" style="width: 800px" class="d-flex flex-grow-1">
 
-    <div>
-        <label for="name">Name</label>
-        <input id="name" type="text" th:field="*{name}" required>
-        <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-    </div>
+    <main class="flex-grow-1 p-4">
+        <div>
 
-    <div>
-        <label for="password">Password</label>
-        <input id="password" type="password" th:field="*{password}" required>
-        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-    </div>
+            <section class="mb-5" aria-labelledby="add-user-heading">
+                <h2 id="add-user-heading" class="title-spacer">Create First User</h2>
 
-    <button type="submit">Create admin user</button>
-</form>
+
+<!--                <form th:action="@{/system-preferences}" th:object="${form}" method="post">-->
+                    <form th:action="@{/setup}" th:object="${form}" method="post">
+
+                    <div class="form-floating">
+                        <label for="floatingInput">Name</label>
+                        <input class="form-control" id="name" type="text" th:field="*{name}" th:errorclass="is-invalid" th:aria-describedby="${#fields.hasErrors('name')} ? 'nameFeedback'" placeholder="Admiral Ackbar" required>
+                    </div>
+                    <div class="form-floating">
+                        <label for="floatingInput">Username</label>
+                        <input class="form-control" id="username" type="text" th:field="*{username}" th:errorclass="is-invalid" th:aria-describedby="${#fields.hasErrors('username')} ? 'usernameFeedback'" placeholder="mon_calamari" required>
+                    </div>
+                    <div class="form-floating">
+                        <label for="floatingInput">Email</label>
+                        <input class="form-control" id="email" type="email" th:field="*{email}" th:errorclass="is-invalid" th:aria-describedby="${#fields.hasErrors('email')} ? 'emailFeedback'" placeholder="ackbar@rebellion.org" required>
+                    </div>
+                    <div class="form-floating">
+                        <label for="floatingPassword">Password</label>
+                        <input class="form-control" id="password" type="password" th:field="*{password}" required placeholder="NeverTellMeTheOdds!1">
+                    </div>
+
+
+                    <div class="mt-5 form-floating">
+                        <button class="btn-solid theme-primary" type="submit">Create First User</button>
+                    </div>
+
+
+<!--                    <div class="row g-3 align-items-center mb-3">-->
+<!--                        <label class="sm:col-2 col-form-label text-end" for="name">Name</label>-->
+<!--                        <div class="sm:col-2 form-input-wrapper-med">-->
+<!--                            <input class="form-control" id="name" type="text" th:field="*{name}" th:errorclass="is-invalid" th:aria-describedby="${#fields.hasErrors('name')} ? 'nameFeedback'" required>-->
+<!--                            <div id="nameFeedback" class="invalid-feedback"-->
+<!--                                 th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="row g-3 align-items-center mb-3">-->
+<!--                        <label class="sm:col-2 col-form-label text-end" for="username">Username</label>-->
+<!--                        <div class="sm:col-2 form-input-wrapper-med">-->
+<!--                            <input class="form-control" id="username" type="text" th:field="*{username}" th:errorclass="is-invalid" th:aria-describedby="${#fields.hasErrors('username')} ? 'usernameFeedback'" required>-->
+<!--                            <div id="usernameFeedback" class="invalid-feedback"-->
+<!--                                 th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="row g-3 align-items-center mb-3">-->
+<!--                        <label class="sm:col-1 col-form-label text-end" for="email">Email</label>-->
+<!--                        <div class="sm:col-2 form-input-wrapper-med">-->
+<!--                            <input class="form-control" id="email" type="email" th:field="*{email}" th:errorclass="is-invalid" th:aria-describedby="${#fields.hasErrors('email')} ? 'emailFeedback'" required>-->
+<!--                            <div id="emailFeedback" class="invalid-feedback"-->
+<!--                                 th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="row g-3 align-items-center mb-3">-->
+<!--                        <label class="sm:col-1 col-form-label text-end" for="password">Password</label>-->
+<!--                        <div class="sm:col-2 form-input-wrapper-med">-->
+<!--                            <input class="form-control" id="password" type="password"-->
+<!--                                   th:field="*{password}" th:errorclass="is-invalid"-->
+<!--                                   th:aria-describedby="${#fields.hasErrors('password')} ? 'passwordFeedback'" required>-->
+<!--                            <div id="passwordFeedback" class="invalid-feedback"-->
+<!--                                 th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="row g-3 align-items-center mb-3">-->
+<!--                        <label class="sm:col-1 col-form-label text-end" for="role">Role</label>-->
+<!--                        <div class="sm:col-2 form-input-wrapper-med">-->
+<!--                            <select class="form-control" id="role"-->
+<!--                                    th:field="*{role}" th:errorclass="is-invalid"-->
+<!--                                    th:aria-describedby="${#fields.hasErrors('role')} ? 'roleFeedback'">-->
+<!--                                <option value="ADMIN">Admin</option>-->
+<!--                                <option value="USER">User</option>-->
+<!--                            </select>-->
+<!--                            <div id="roleFeedback" class="invalid-feedback"-->
+<!--                                 th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div th:if="${#fields.hasGlobalErrors()}" class="row g-3 mb-3">-->
+<!--                        <div class="sm:col-1"></div>-->
+<!--                        <div class="sm:col-2 form-input-wrapper-med">-->
+<!--                            <div class="alert theme-danger" role="alert">-->
+<!--                                <div>-->
+<!--                                    <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="row g-3 align-items-center mb-3">-->
+<!--                        <div class="sm:col-1"></div>-->
+<!--                        <div class="sm:col-2 text-end form-input-wrapper-med">-->
+<!--                            <button class="btn-solid theme-primary" type="submit">Add user</button>-->
+<!--                            &lt;!&ndash;                        <button class="btn-solid theme-secondary" type="submit">Add user</button>&ndash;&gt;-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+                </form>
+            </section>
+
+        </div>
+    </main>
+
+    <!--    <h1>Create first user</h1>-->
+
+    <!--    <p>No users exist yet. Create the first admin user...</p>-->
+
+    <!--    <form th:action="@{/setup}" th:object="${form}" method="post">-->
+    <!--        <div>-->
+    <!--            <label for="username">Username</label>-->
+    <!--            <input id="username" type="text" th:field="*{username}" required>-->
+    <!--            <div th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>-->
+    <!--        </div>-->
+
+    <!--        <div>-->
+    <!--            <label for="email">Email</label>-->
+    <!--            <input id="email" type="email" th:field="*{email}" required>-->
+    <!--            <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>-->
+    <!--        </div>-->
+
+    <!--        <div>-->
+    <!--            <label for="name">Name</label>-->
+    <!--            <input id="name" type="text" th:field="*{name}" required>-->
+    <!--            <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>-->
+    <!--        </div>-->
+
+    <!--        <div>-->
+    <!--            <label for="password">Password</label>-->
+    <!--            <input id="password" type="password" th:field="*{password}" required>-->
+    <!--            <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>-->
+    <!--        </div>-->
+
+    <!--        <button type="submit">Create admin user</button>-->
+    <!--    </form>-->
+
+</div>
+
+<th:block th:replace="~{common/templates/footer_fragments :: footer}"></th:block>
+
+<th:block th:replace="~{common/templates/header_fragments :: globalFooterAssets}"></th:block>
 </body>
 </html>
