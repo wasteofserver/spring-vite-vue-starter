@@ -100,10 +100,27 @@ class UserAdministrationTests {
                         .with(user("admin").roles("ADMIN"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/system-preferences"));
+                .andExpect(redirectedUrl("/system-preferences"))
+                .andExpect(flash().attribute("successMessage", "User 'trader' disabled."));
 
         CastroUser disabled = userRepository.findById(trader.getId()).orElseThrow();
         assertFalse(disabled.isEnabled());
+    }
+
+    @Test
+    void enablesUsersAndReportsTheAffectedUsername() throws Exception {
+        CastroUser trader = userRepository.findByUsername("trader").orElseThrow();
+        trader.setEnabled(false);
+        userRepository.saveAndFlush(trader);
+
+        mockMvc.perform(post("/system-preferences/users/{id}/enable", trader.getId())
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/system-preferences"))
+                .andExpect(flash().attribute("successMessage", "User 'trader' enabled."));
+
+        assertTrue(userRepository.findById(trader.getId()).orElseThrow().isEnabled());
     }
 
 

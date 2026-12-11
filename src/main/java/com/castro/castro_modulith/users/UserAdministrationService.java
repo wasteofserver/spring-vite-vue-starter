@@ -100,7 +100,7 @@ public class UserAdministrationService {
     }
 
     @Transactional
-    public void disableUser(Long userId, String actingUsername) {
+    public String disableUser(Long userId, String actingUsername) {
         CastroUser user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserAdministrationException("That user could not be found."));
 
@@ -108,7 +108,7 @@ public class UserAdministrationService {
             throw new UserAdministrationException("You cannot disable your own account.");
         }
         if (!user.isEnabled()) {
-            return;
+            return user.getUsername();
         }
 
         if (userRepository.disableUnlessLastEnabledAdmin(userId) == 0) {
@@ -120,10 +120,11 @@ public class UserAdministrationService {
         }
 
         jdbcTemplate.update("DELETE FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", user.getUsername());
+        return user.getUsername();
     }
 
     @Transactional
-    public void enableUser(Long userId, String actingUsername) {
+    public String enableUser(Long userId, String actingUsername) {
         CastroUser user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserAdministrationException("That user could not be found."));
 
@@ -131,7 +132,7 @@ public class UserAdministrationService {
             throw new UserAdministrationException("You cannot enable your own account.");
         }
         if (user.isEnabled()) {
-            return;
+            return user.getUsername();
         }
 
         if (userRepository.enableById(userId) == 0) {
@@ -143,6 +144,7 @@ public class UserAdministrationService {
         }
 
         jdbcTemplate.update("DELETE FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", user.getUsername());
+        return user.getUsername();
     }
 
     public record CreateUserCommand(String username, String email, String name, String password, String role) {

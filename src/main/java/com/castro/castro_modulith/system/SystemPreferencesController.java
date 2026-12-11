@@ -62,8 +62,8 @@ public class SystemPreferencesController {
     public String disableUser(@PathVariable Long userId, @AuthenticationPrincipal UserDetails currentUser,
                               RedirectAttributes redirectAttributes) {
         try {
-            userAdministrationService.disableUser(userId, currentUser.getUsername());
-            redirectAttributes.addFlashAttribute("successMessage", "User '" + currentUser.getUsername() + "' disabled.");
+            String username = userAdministrationService.disableUser(userId, currentUser.getUsername());
+            redirectAttributes.addFlashAttribute("successMessage", "User '" + username + "' disabled.");
         } catch (UserAdministrationService.UserAdministrationException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
@@ -74,8 +74,8 @@ public class SystemPreferencesController {
     public String enableUser(@PathVariable Long userId, @AuthenticationPrincipal UserDetails currentUser,
                               RedirectAttributes redirectAttributes) {
         try {
-            userAdministrationService.enableUser(userId, currentUser.getUsername());
-            redirectAttributes.addFlashAttribute("successMessage", "User '" + currentUser.getUsername() + "' disabled.");
+            String username = userAdministrationService.enableUser(userId, currentUser.getUsername());
+            redirectAttributes.addFlashAttribute("successMessage", "User '" + username + "' enabled.");
         } catch (UserAdministrationService.UserAdministrationException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
