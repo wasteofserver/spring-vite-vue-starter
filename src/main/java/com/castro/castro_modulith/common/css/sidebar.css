@@ -3,6 +3,7 @@
     min-width: 0;
     border-right: 1px solid var(--color-surface-muted);
     transition: flex-basis 0.2s ease, padding 0.2s ease;
+    margin-right: 0.5rem;
 }
 
 .app-sidebar[data-collapsed="true"],
