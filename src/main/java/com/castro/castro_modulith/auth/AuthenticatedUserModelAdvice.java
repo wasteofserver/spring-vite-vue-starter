@@ -1,5 +1,6 @@
 package com.castro.castro_modulith.auth;
 
+import com.castro.castro_modulith.users.UserAdministrationService;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
@@ -17,10 +18,10 @@ public class AuthenticatedUserModelAdvice {
 
     private static final String DEFAULT_AVATAR_URL = "https://www.gravatar.com/avatar/?d=mp&s=40";
 
-    private final UserRepository userRepository;
+    private final UserAdministrationService users;
 
-    public AuthenticatedUserModelAdvice(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public AuthenticatedUserModelAdvice(UserAdministrationService users) {
+        this.users = users;
     }
 
     private static String gravatarUrl(String email) {
@@ -43,14 +44,14 @@ public class AuthenticatedUserModelAdvice {
 
         String username = authentication.getName();
         model.addAttribute("currentUsername", username);
-        var currentUser = userRepository.findByUsername(username);
+        var currentUser = users.findByUsername(username);
         model.addAttribute("currentUserIsAdmin", currentUser
-                .map(CastroUser::getRole)
+                .map(UserAdministrationService.UserAccount::role)
                 .map(role -> ("ADMIN".equalsIgnoreCase(role)
                         || "ROLE_ADMIN".equalsIgnoreCase(role)))
                 .orElse(false));
         String avatarUrl = currentUser
-                .map(CastroUser::getEmail)
+                .map(UserAdministrationService.UserAccount::email)
                 .filter(email -> !email.isBlank())
                 .map(AuthenticatedUserModelAdvice::gravatarUrl)
                 .orElse(DEFAULT_AVATAR_URL);

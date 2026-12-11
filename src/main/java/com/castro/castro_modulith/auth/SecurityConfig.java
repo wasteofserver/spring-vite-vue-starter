@@ -1,5 +1,6 @@
 package com.castro.castro_modulith.auth;
 
+import com.castro.castro_modulith.users.UserAdministrationService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,8 +14,6 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.csrf.CsrfFilter;
@@ -26,11 +25,11 @@ import java.io.IOException;
 
 @Configuration
 public class SecurityConfig {
-    private final UserRepository userRepository;
+    private final UserAdministrationService users;
     private final JdbcTemplate jdbcTemplate;
 
-    public SecurityConfig(UserRepository userRepository, JdbcTemplate jdbcTemplate) {
-        this.userRepository = userRepository;
+    public SecurityConfig(UserAdministrationService users, JdbcTemplate jdbcTemplate) {
+        this.users = users;
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -51,7 +50,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
         RequestMatcher setupAllowedOnlyWhenEmpty = request ->
-                request.getRequestURI().startsWith("/setup") && userRepository.count() == 0;
+                request.getRequestURI().startsWith("/setup") && users.count() == 0;
 
         return http
                 .addFilterAfter(enabledAccountFilter(), SecurityContextHolderFilter.class)
@@ -86,8 +85,8 @@ public class SecurityConfig {
                 Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
                 boolean accountIsDisabled = authentication != null && authentication.isAuthenticated()
                         && !(authentication instanceof AnonymousAuthenticationToken)
-                        && userRepository.findByUsername(authentication.getName())
-                        .filter(CastroUser::isEnabled).isEmpty();
+                        && users.findByUsername(authentication.getName())
+                        .filter(UserAdministrationService.UserAccount::enabled).isEmpty();
                 if (accountIsDisabled) {
                     jdbcTemplate.update("DELETE FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", authentication.getName());
                     SecurityContextHolder.clearContext();
@@ -101,11 +100,6 @@ public class SecurityConfig {
                 filterChain.doFilter(request, response);
             }
         };
-    }
-
-    @Bean
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
     }
 
 }

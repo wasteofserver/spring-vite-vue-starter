@@ -1,8 +1,8 @@
 package com.castro.castro_modulith;
 
-import com.castro.castro_modulith.auth.CastroUser;
-import com.castro.castro_modulith.auth.UserAdministrationService;
-import com.castro.castro_modulith.auth.UserRepository;
+import com.castro.castro_modulith.users.UserAdministrationService;
+import com.castro.castro_modulith.users.internal.CastroUser;
+import com.castro.castro_modulith.users.internal.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

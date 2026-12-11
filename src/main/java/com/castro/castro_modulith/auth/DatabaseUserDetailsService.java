@@ -1,5 +1,6 @@
 package com.castro.castro_modulith.auth;
 
+import com.castro.castro_modulith.users.UserAdministrationService;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,10 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class DatabaseUserDetailsService implements UserDetailsService {
 
-    private final UserRepository userRepository;
+    private final UserAdministrationService users;
 
-    public DatabaseUserDetailsService(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public DatabaseUserDetailsService(UserAdministrationService users) {
+        this.users = users;
     }
 
     private static String normalizeRole(String role) {
@@ -33,15 +34,14 @@ public class DatabaseUserDetailsService implements UserDetailsService {
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(@NonNull String username) {
 
-        CastroUser castroUser = userRepository.findByUsername(username)
-                .or(() -> userRepository.findByEmail(username))
+        var castroUser = users.findByUsernameOrEmail(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
         return User
-                .withUsername(castroUser.getUsername())
-                .password(castroUser.getPasswordHash())
-                .authorities(normalizeRole(castroUser.getRole()))
-                .disabled(!castroUser.isEnabled())
+                .withUsername(castroUser.username())
+                .password(castroUser.passwordHash())
+                .authorities(normalizeRole(castroUser.role()))
+                .disabled(!castroUser.enabled())
                 .build();
     }
 

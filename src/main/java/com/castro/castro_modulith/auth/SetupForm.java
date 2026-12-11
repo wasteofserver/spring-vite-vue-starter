@@ -4,6 +4,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.io.Serializable;
+
 public record SetupForm(
         @NotBlank
         @Size(min = 3, max = 50)
@@ -20,5 +22,5 @@ public record SetupForm(
         @NotBlank
         @Size(min = 2, max = 100)
         String password
-) {
+) implements Serializable {
 }

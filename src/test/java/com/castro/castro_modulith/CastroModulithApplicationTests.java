@@ -1,13 +1,15 @@
 package com.castro.castro_modulith;
 
-import com.castro.castro_modulith.auth.CastroUser;
-import com.castro.castro_modulith.auth.UserRepository;
+import com.castro.castro_modulith.users.UserAdministrationService;
+import com.castro.castro_modulith.users.internal.CastroUser;
+import com.castro.castro_modulith.users.internal.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.modulith.core.ApplicationModule;
 import org.springframework.modulith.core.ApplicationModules;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -21,6 +23,8 @@ import java.util.regex.Pattern;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.text.MatchesPattern.matchesPattern;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -156,6 +160,18 @@ class CastroModulithApplicationTests {
     @Test
     void verifiesModuleBoundaries() {
         ApplicationModules.of(CastroModulithApplication.class).verify();
+    }
+
+    @Test
+    void usersModuleExposesServiceButNotPersistenceInternals() {
+        ApplicationModule users = ApplicationModules.of(CastroModulithApplication.class)
+                .getModuleByName("users").orElseThrow();
+
+        assertTrue(users.isExposed(UserAdministrationService.class));
+        assertTrue(users.contains(CastroUser.class));
+        assertTrue(users.contains(UserRepository.class));
+        assertFalse(users.isExposed(CastroUser.class));
+        assertFalse(users.isExposed(UserRepository.class));
     }
 
 }

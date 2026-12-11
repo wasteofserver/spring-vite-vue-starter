@@ -1,12 +1,16 @@
-package com.castro.castro_modulith.auth;
+package com.castro.castro_modulith.users;
 
+import com.castro.castro_modulith.users.internal.CastroUser;
+import com.castro.castro_modulith.users.internal.UserRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 public class UserAdministrationService {
@@ -34,6 +38,38 @@ public class UserAdministrationService {
     }
 
     @Transactional(readOnly = true)
+    public long count() {
+        return userRepository.count();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean existsByUsername(String username) {
+        return userRepository.existsByUsername(username);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<UserAccount> findByUsername(String username) {
+        return userRepository.findByUsername(username).map(UserAdministrationService::toUserAccount);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<UserAccount> findByUsernameOrEmail(String usernameOrEmail) {
+        return userRepository.findByUsername(usernameOrEmail)
+                .or(() -> userRepository.findByEmail(usernameOrEmail))
+                .map(UserAdministrationService::toUserAccount);
+    }
+
+    private static UserAccount toUserAccount(CastroUser user) {
+        return new UserAccount(user.getId(), user.getUsername(), user.getEmail(), user.getPasswordHash(),
+                user.getName(), user.getRole(), user.getLastLoginAt(), user.isEnabled());
+    }
+
+    @Transactional(readOnly = true)
     public List<UserView> listUsers() {
         return userRepository.findAllByOrderByUsernameAsc().stream()
                 .map(user -> new UserView(user.getId(), user.getUsername(), user.getEmail(), user.getName(),
@@ -42,23 +78,23 @@ public class UserAdministrationService {
     }
 
     @Transactional
-    public void createUser(UserCreationForm form) {
-        if (userRepository.existsByUsername(form.getUsername())) {
+    public void createUser(CreateUserCommand command) {
+        if (userRepository.existsByUsername(command.username())) {
             throw new UserAlreadyExistsException("Username is already taken");
         }
-        if (userRepository.existsByEmail(form.getEmail())) {
+        if (userRepository.existsByEmail(command.email())) {
             throw new UserAlreadyExistsException("Email is already taken");
         }
-        if (!"USER".equals(form.getRole()) && !"ADMIN".equals(form.getRole())) {
+        if (!"USER".equals(command.role()) && !"ADMIN".equals(command.role())) {
             throw new IllegalArgumentException("Choose a valid user role");
         }
 
         CastroUser user = new CastroUser();
-        user.setUsername(form.getUsername());
-        user.setEmail(form.getEmail());
-        user.setName(form.getName());
-        user.setPasswordHash(passwordEncoder.encode(form.getPassword()));
-        user.setRole(form.getRole());
+        user.setUsername(command.username());
+        user.setEmail(command.email());
+        user.setName(command.name());
+        user.setPasswordHash(passwordEncoder.encode(command.password()));
+        user.setRole(command.role());
         user.setEnabled(true);
         userRepository.saveAndFlush(user);
     }
@@ -84,6 +120,13 @@ public class UserAdministrationService {
         }
 
         jdbcTemplate.update("DELETE FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", user.getUsername());
+    }
+
+    public record CreateUserCommand(String username, String email, String name, String password, String role) {
+    }
+
+    public record UserAccount(Long id, String username, String email, String passwordHash, String name,
+                              String role, LocalDateTime lastLoginAt, boolean enabled) {
     }
 
     public record UserView(Long id, String username, String email, String name, String role, boolean enabled) {

@@ -1,7 +1,7 @@
 package com.castro.castro_modulith.auth;
 
+import com.castro.castro_modulith.users.UserAdministrationService;
 import jakarta.validation.Valid;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,17 +14,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/setup")
 public class SetupController {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final UserAdministrationService users;
 
-    public SetupController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
+    public SetupController(UserAdministrationService users) {
+        this.users = users;
     }
 
     @GetMapping
     public String setupForm(Model model) {
-        if (userRepository.count() > 0) {
+        if (users.count() > 0) {
             return "redirect:/login";
         }
 
@@ -37,15 +35,15 @@ public class SetupController {
 
     @PostMapping
     public String createFirstUser(@Valid SetupForm form, BindingResult bindingResult, RedirectAttributes redirectAttributes) {
-        if (userRepository.count() > 0) {
+        if (users.count() > 0) {
             return "redirect:/login";
         }
 
-        if (userRepository.existsByUsername(form.username())) {
+        if (users.existsByUsername(form.username())) {
             bindingResult.rejectValue("username", "username.exists", "Username is already taken");
         }
 
-        if (userRepository.existsByEmail(form.email())) {
+        if (users.existsByEmail(form.email())) {
             bindingResult.rejectValue("email", "email.exists", "Email is already taken");
         }
 
@@ -55,15 +53,8 @@ public class SetupController {
             return "redirect:/setup";
         }
 
-        CastroUser castroUser = new CastroUser();
-        castroUser.setUsername(form.username());
-        castroUser.setEmail(form.email());
-        castroUser.setName(form.name());
-        castroUser.setPasswordHash(passwordEncoder.encode(form.password()));
-        castroUser.setRole("ADMIN");
-        castroUser.setEnabled(true);
-
-        userRepository.save(castroUser);
+        users.createUser(new UserAdministrationService.CreateUserCommand(
+                form.username(), form.email(), form.name(), form.password(), "ADMIN"));
         return "redirect:/login?created";
     }
 

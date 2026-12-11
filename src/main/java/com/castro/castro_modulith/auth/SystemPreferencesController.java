@@ -1,5 +1,6 @@
 package com.castro.castro_modulith.auth;
 
+import com.castro.castro_modulith.users.UserAdministrationService;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -36,7 +37,8 @@ public class SystemPreferencesController {
         }
 
         try {
-            userAdministrationService.createUser(form);
+            userAdministrationService.createUser(new UserAdministrationService.CreateUserCommand(
+                    form.getUsername(), form.getEmail(), form.getName(), form.getPassword(), form.getRole()));
         } catch (UserAdministrationService.UserAlreadyExistsException exception) {
             bindingResult.reject("user.exists", exception.getMessage());
             return renderUsersPage(form, model);

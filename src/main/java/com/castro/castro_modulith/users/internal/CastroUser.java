@@ -1,4 +1,4 @@
-package com.castro.castro_modulith.auth;
+package com.castro.castro_modulith.users.internal;
 
 import jakarta.persistence.*;
 
