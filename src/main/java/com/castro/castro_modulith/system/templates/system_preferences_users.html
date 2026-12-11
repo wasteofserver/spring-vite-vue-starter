@@ -135,7 +135,7 @@
         <section aria-labelledby="user-list-heading">
             <h2 id="user-list-heading" class="title-spacer">Current Team users</h2>
             <div class="table-responsive">
-                <table class="table align-middle w-auto table-spaced sortable">
+                <table class="table align-middle w-auto table-spaced table-hover sortable">
                     <thead>
                     <tr>
                         <th scope="col" data-sort>Name</th>
@@ -143,7 +143,7 @@
                         <th scope="col" data-sort>Email</th>
                         <th scope="col" data-sort>Role</th>
                         <th scope="col" data-sort>Status</th>
-                        <th scope="col">Actions</th>
+                        <th scope="col">Info</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -153,17 +153,37 @@
                         <td th:text="${user.email}">user@example.com</td>
                         <td th:text="${user.role}">USER</td>
                         <td>
-                            <span th:if="${user.enabled}" class="badge text-bg-success">Enabled</span>
-                            <span th:unless="${user.enabled}" class="badge text-bg-secondary">Disabled</span>
-                        </td>
-                        <td>
+                            <!-- Clickable Enabled badge -> POST /disable (except current user) -->
                             <form th:if="${user.enabled and user.username != currentUsername}"
                                   th:action="@{/system-preferences/users/{userId}/disable(userId=${user.id})}"
-                                  method="post">
-                                <button class="btn btn-outline-danger btn-sm" type="submit">Disable</button>
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit"
+                                        class="border-0 bg-transparent p-0"
+                                        title="Click to disable user">
+                                    <span class="badge theme-primary">Enabled</span>
+                                </button>
                             </form>
-                            <span th:if="${user.enabled and user.username == currentUsername}">Current account</span>
-                            <span th:unless="${user.enabled}">—</span>
+
+                            <!-- Non-clickable Enabled badge for current user -->
+                            <span th:if="${user.enabled and user.username == currentUsername}"
+                                  class="badge theme-primary"
+                                  title="Current account">Enabled</span>
+
+                            <!-- Clickable Disabled badge -> POST /enable -->
+                            <form th:unless="${user.enabled}"
+                                  th:action="@{/system-preferences/users/{userId}/enable(userId=${user.id})}"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit"
+                                        class="border-0 bg-transparent p-0"
+                                        title="Click to enable user">
+                                    <span class="badge theme-danger theme-subtle">Disabled</span>
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <span th:if="${user.enabled and user.username == currentUsername}">your account</span>
                         </td>
                     </tr>
                     </tbody>

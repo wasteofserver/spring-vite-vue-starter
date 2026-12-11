@@ -63,6 +63,18 @@ public class SystemPreferencesController {
         return "redirect:/system-preferences";
     }
 
+    @PostMapping("/users/{userId}/enable")
+    public String enableUser(@PathVariable Long userId, @AuthenticationPrincipal UserDetails currentUser,
+                              RedirectAttributes redirectAttributes) {
+        try {
+            userAdministrationService.enableUser(userId, currentUser.getUsername());
+            redirectAttributes.addFlashAttribute("successMessage", "User enabled.");
+        } catch (UserAdministrationService.UserAdministrationException exception) {
+            redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return "redirect:/system-preferences";
+    }
+
     private String renderUsersPage(UserCreationForm form, Model model) {
         form.clearPassword();
         model.addAttribute("users", userAdministrationService.listUsers());

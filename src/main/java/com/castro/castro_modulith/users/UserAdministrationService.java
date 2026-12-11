@@ -122,6 +122,29 @@ public class UserAdministrationService {
         jdbcTemplate.update("DELETE FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", user.getUsername());
     }
 
+    @Transactional
+    public void enableUser(Long userId, String actingUsername) {
+        CastroUser user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserAdministrationException("That user could not be found."));
+
+        if (user.getUsername().equals(actingUsername)) {
+            throw new UserAdministrationException("You cannot enable your own account.");
+        }
+        if (user.isEnabled()) {
+            return;
+        }
+
+        if (userRepository.enableById(userId) == 0) {
+            CastroUser currentUser = userRepository.findById(userId)
+                    .orElseThrow(() -> new UserAdministrationException("That user could not be found."));
+            if (currentUser.isEnabled() && isAdmin(currentUser.getRole())) {
+                throw new UserAdministrationException("The last enabled administrator cannot be disabled.");
+            }
+        }
+
+        jdbcTemplate.update("DELETE FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", user.getUsername());
+    }
+
     public record CreateUserCommand(String username, String email, String name, String password, String role) {
     }
 

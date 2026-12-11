@@ -39,4 +39,13 @@ public interface UserRepository extends JpaRepository<CastroUser, Long> {
             """, nativeQuery = true)
     int disableUnlessLastEnabledAdmin(@Param("id") Long id);
 
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+        UPDATE users
+        SET enabled = 1
+        WHERE id = :id
+          AND enabled = 0
+        """, nativeQuery = true)
+    int enableById(@Param("id") Long id);
+
 }
