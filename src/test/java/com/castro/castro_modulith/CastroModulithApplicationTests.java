@@ -1,5 +1,7 @@
 package com.castro.castro_modulith;
 
+import com.castro.castro_modulith.system.SystemPreferencesController;
+import com.castro.castro_modulith.system.UserCreationForm;
 import com.castro.castro_modulith.users.UserAdministrationService;
 import com.castro.castro_modulith.users.internal.CastroUser;
 import com.castro.castro_modulith.users.internal.UserRepository;
@@ -160,6 +162,15 @@ class CastroModulithApplicationTests {
     @Test
     void verifiesModuleBoundaries() {
         ApplicationModules.of(CastroModulithApplication.class).verify();
+    }
+
+    @Test
+    void systemModuleOwnsSystemPreferencesWebComponents() {
+        ApplicationModule system = ApplicationModules.of(CastroModulithApplication.class)
+                .getModuleByName("system").orElseThrow();
+
+        assertTrue(system.contains(SystemPreferencesController.class));
+        assertTrue(system.contains(UserCreationForm.class));
     }
 
     @Test

@@ -1,4 +1,4 @@
-package com.castro.castro_modulith.auth;
+package com.castro.castro_modulith.system;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

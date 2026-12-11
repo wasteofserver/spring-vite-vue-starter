@@ -47,6 +47,7 @@ class UserAdministrationTests {
     void rendersTheUsersPageForAdministrators() throws Exception {
         mockMvc.perform(get("/system-preferences").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
+                .andExpect(view().name("system/templates/system_preferences_users"))
                 .andExpect(content().string(containsString("System preferences")))
                 .andExpect(content().string(containsString("Users")))
                 .andExpect(content().string(containsString("admin@example.com")))

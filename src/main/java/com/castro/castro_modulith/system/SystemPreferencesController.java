@@ -1,4 +1,4 @@
-package com.castro.castro_modulith.auth;
+package com.castro.castro_modulith.system;
 
 import com.castro.castro_modulith.users.UserAdministrationService;
 import jakarta.validation.Valid;
@@ -24,7 +24,7 @@ public class SystemPreferencesController {
     @GetMapping
     public String users(@ModelAttribute("form") UserCreationForm form, Model model) {
         model.addAttribute("users", userAdministrationService.listUsers());
-        return "auth/templates/system_preferences_users";
+        return "system/templates/system_preferences_users";
     }
 
     @PostMapping
@@ -66,6 +66,6 @@ public class SystemPreferencesController {
     private String renderUsersPage(UserCreationForm form, Model model) {
         form.clearPassword();
         model.addAttribute("users", userAdministrationService.listUsers());
-        return "auth/templates/system_preferences_users";
+        return "system/templates/system_preferences_users";
     }
 }
