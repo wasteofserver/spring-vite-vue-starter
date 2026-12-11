@@ -54,7 +54,7 @@ public class SystemPreferencesController {
             return renderUsersPage(form, model);
         }
 
-        redirectAttributes.addFlashAttribute("successMessage", "User created successfully.");
+        redirectAttributes.addFlashAttribute("successMessage", "User '" + form.getUsername() + "' created successfully.");
         return "redirect:/system-preferences";
     }
 
@@ -63,7 +63,7 @@ public class SystemPreferencesController {
                               RedirectAttributes redirectAttributes) {
         try {
             userAdministrationService.disableUser(userId, currentUser.getUsername());
-            redirectAttributes.addFlashAttribute("successMessage", "User disabled.");
+            redirectAttributes.addFlashAttribute("successMessage", "User '" + currentUser.getUsername() + "' disabled.");
         } catch (UserAdministrationService.UserAdministrationException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
@@ -75,7 +75,7 @@ public class SystemPreferencesController {
                               RedirectAttributes redirectAttributes) {
         try {
             userAdministrationService.enableUser(userId, currentUser.getUsername());
-            redirectAttributes.addFlashAttribute("successMessage", "User enabled.");
+            redirectAttributes.addFlashAttribute("successMessage", "User '" + currentUser.getUsername() + "' disabled.");
         } catch (UserAdministrationService.UserAdministrationException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
