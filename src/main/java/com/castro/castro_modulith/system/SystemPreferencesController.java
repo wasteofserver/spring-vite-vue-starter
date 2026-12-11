@@ -1,5 +1,6 @@
 package com.castro.castro_modulith.system;
 
+import com.castro.castro_modulith.common.Crumb;
 import com.castro.castro_modulith.users.UserAdministrationService;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -23,6 +24,12 @@ public class SystemPreferencesController {
 
     @GetMapping
     public String users(@ModelAttribute("form") UserCreationForm form, Model model) {
+        Crumb[] crumbs = new Crumb[] {
+                new Crumb("System", "/system-preferences"),
+                new Crumb("Users", "/system-preferences/users")
+        };
+        model.addAttribute("crumbs", crumbs);
+
         model.addAttribute("users", userAdministrationService.listUsers());
         return "system/templates/system_preferences_users";
     }

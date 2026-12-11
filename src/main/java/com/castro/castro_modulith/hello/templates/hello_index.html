@@ -27,16 +27,16 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-
 <th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
 
 <div class="d-flex flex-grow-1">
     <th:block th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('home')}"></th:block>
 
-    <main class="flex-grow-1 p-4">
+    <main class="flex-grow-1 p-4" style="padding-top: 42px">
+        <th:block th:replace="~{common/templates/breadcrumbs :: breadcrumb(${crumbs})}"></th:block>
 
-        <p class="eyebrow">Spring Boot · Thymeleaf · Vite</p>
-        <h1>Hello, world!</h1>
+        <h1 class="pb-4">Hello, world!</h1>
+
         <a href="/">hello world page</a><br/>
         <a href="/monitor">monitor page</a><br/>
 

@@ -27,14 +27,15 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-
 <th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
 
 <div class="d-flex flex-grow-1">
     <th:block th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('monitor')}"></th:block>
 
-    <main class="flex-grow-1 p-4">
-        <h1 class="display-4">Monitor Page</h1>
+    <main class="flex-grow-1 p-4 pt-2">
+        <th:block th:replace="~{common/templates/breadcrumbs :: breadcrumb(${crumbs})}"></th:block>
+
+        <h1 class="pb-4">Monitor Page</h1>
 
         <button class="btn btn-primary" type="button" id="monitor-greet-button">
             Say hello monitor

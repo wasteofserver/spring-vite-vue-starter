@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  crumbs == null or empty: hides the entire <nav> (no breadcrumb shown)
+  1 item in crumbs: renders `Home / CurrentItem` (active)
+  2+ items in crumbs: renders `Home / Step1 / Step2 / CurrentItem`
+-->
+<nav th:if="${crumbs != null and !#lists.isEmpty(crumbs)}"
+     th:fragment="breadcrumb(crumbs)"
+     class="mt-0 opacity-75 fs-xs"
+     aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+            <a class="breadcrumb-link ms--2" th:href="@{/}">Home</a>
+        </li>
+
+        <th:block th:each="crumb, iterStat : ${crumbs}">
+            <li class="breadcrumb-divider"></li>
+            <li class="breadcrumb-item"
+                th:attr="aria-current=${iterStat.last ? 'page' : null}">
+                <a th:if="${!iterStat.last and crumb.url != null}"
+                   class="breadcrumb-link"
+                   th:href="@{${crumb.url}}"
+                   th:text="${crumb.label}">Step</a>
+                <a th:if="${iterStat.last or crumb.url == null}"
+                   class="breadcrumb-link active"
+                   href="#"
+                   th:text="${crumb.label}">Current</a>
+            </li>
+        </th:block>
+    </ol>
+</nav>
+
+</body>
+</html>

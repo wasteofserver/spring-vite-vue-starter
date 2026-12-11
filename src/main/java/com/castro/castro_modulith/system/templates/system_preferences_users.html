@@ -27,30 +27,26 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-
 <th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
 
 <div class="d-flex flex-grow-1">
-    <th:block
-            th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('system-preferences')}"></th:block>
+    <th:block th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('system-preferences')}"></th:block>
 
-    <main class="flex-grow-1 p-4">
-        <p class="eyebrow">System preferences</p>
-        <!--        <h1>Users</h1>-->
-        <!--        <p>Manage team access to Castro.</p>-->
+    <main class="flex-grow-1 p-4 pt-2">
+        <th:block th:replace="~{common/templates/breadcrumbs :: breadcrumb(${crumbs})}"></th:block>
 
-        <div class="alert theme-success" role="status" th:if="${successMessage}">
+        <div class="alert theme-success w-fit" role="status" th:if="${successMessage}">
             <p th:text="${successMessage}"></p>
             <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
 
-        <div class="alert theme-danger" role="alert" th:if="${errorMessage}">
+        <div class="alert theme-danger w-fit" role="alert" th:if="${errorMessage}">
             <p th:text="${errorMessage}"></p>
             <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
 
         <section class="mb-5" aria-labelledby="add-user-heading">
-            <h2 id="add-user-heading" class="title-spacer">Add New User</h2>
+            <h3 id="add-user-heading" class="title-spacer">New User</h3>
             <form th:action="@{/system-preferences}" th:object="${form}" method="post">
 
                 <div class="row g-3 align-items-center mb-3">
@@ -133,7 +129,7 @@
         </section>
 
         <section aria-labelledby="user-list-heading">
-            <h2 id="user-list-heading" class="title-spacer">Current Team users</h2>
+            <h3 id="user-list-heading" class="title-spacer">Current Users</h3>
             <div class="table-responsive">
                 <table class="table align-middle w-auto table-spaced table-hover sortable">
                     <thead>
