@@ -1,6 +1,7 @@
 package com.castro.castro_modulith.auth;
 
 import com.castro.castro_modulith.users.UserAdministrationService;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -56,6 +57,7 @@ public class SecurityConfig {
                 .addFilterAfter(enabledAccountFilter(), SecurityContextHolderFilter.class)
                 .addFilterAfter(eagerCsrfTokenFilter(), CsrfFilter.class)
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/vite/assets/**").permitAll()
                         .requestMatchers("/favicon.ico", "/images/**").permitAll()
                         .requestMatchers(setupAllowedOnlyWhenEmpty).permitAll()
