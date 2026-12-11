@@ -54,8 +54,8 @@
             <form th:action="@{/system-preferences}" th:object="${form}" method="post">
 
                 <div class="row g-3 align-items-center mb-3">
-                    <label class="sm:col-1 col-form-label text-end" for="name">Name</label>
-                    <div class="sm:col-2 form-input-wrapper-med">
+                    <label class="col-form-label text-end form-input-wrapper-sm" for="name">Name</label>
+                    <div class="form-input-wrapper-md">
                         <input class="form-control" id="name" type="text"
                                th:field="*{name}" th:errorclass="is-invalid"
                                th:aria-describedby="${#fields.hasErrors('name')} ? 'nameFeedback'" required>
@@ -65,8 +65,8 @@
                 </div>
 
                 <div class="row g-3 align-items-center mb-3">
-                    <label class="sm:col-1 col-form-label text-end" for="username">Username</label>
-                    <div class="sm:col-2 form-input-wrapper-med">
+                    <label class="col-form-label text-end form-input-wrapper-sm" for="username">Username</label>
+                    <div class="form-input-wrapper-md">
                         <input class="form-control" id="username" type="text"
                                th:field="*{username}" th:errorclass="is-invalid"
                                th:aria-describedby="${#fields.hasErrors('username')} ? 'usernameFeedback'" required>
@@ -76,8 +76,8 @@
                 </div>
 
                 <div class="row g-3 align-items-center mb-3">
-                    <label class="sm:col-1 col-form-label text-end" for="email">Email</label>
-                    <div class="sm:col-2 form-input-wrapper-med">
+                    <label class="col-form-label text-end form-input-wrapper-sm" for="email">Email</label>
+                    <div class="form-input-wrapper-md">
                         <input class="form-control" id="email" type="email"
                                th:field="*{email}" th:errorclass="is-invalid"
                                th:aria-describedby="${#fields.hasErrors('email')} ? 'emailFeedback'" required>
@@ -87,8 +87,8 @@
                 </div>
 
                 <div class="row g-3 align-items-center mb-3">
-                    <label class="sm:col-1 col-form-label text-end" for="password">Password</label>
-                    <div class="sm:col-2 form-input-wrapper-med">
+                    <label class="col-form-label text-end form-input-wrapper-sm" for="password">Password</label>
+                    <div class="form-input-wrapper-md">
                         <input class="form-control" id="password" type="password"
                                th:field="*{password}" th:errorclass="is-invalid"
                                th:aria-describedby="${#fields.hasErrors('password')} ? 'passwordFeedback'" required>
@@ -98,8 +98,8 @@
                 </div>
 
                 <div class="row g-3 align-items-center mb-3">
-                    <label class="sm:col-1 col-form-label text-end" for="role">Role</label>
-                    <div class="sm:col-2 form-input-wrapper-med">
+                    <label class="col-form-label text-end form-input-wrapper-sm" for="role">Role</label>
+                    <div class="form-input-wrapper-md">
                         <select class="form-control" id="role"
                                 th:field="*{role}" th:errorclass="is-invalid"
                                 th:aria-describedby="${#fields.hasErrors('role')} ? 'roleFeedback'">
@@ -112,8 +112,8 @@
                 </div>
 
                 <div th:if="${#fields.hasGlobalErrors()}" class="row g-3 mb-3">
-                    <div class="sm:col-1"></div>
-                    <div class="sm:col-2 form-input-wrapper-med">
+                    <div class="form-input-wrapper-sm"></div>
+                    <div class="form-input-wrapper-md">
                         <div class="alert theme-danger" role="alert">
                             <div>
                                 <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
@@ -123,10 +123,9 @@
                 </div>
 
                 <div class="row g-3 align-items-center mb-3">
-                    <div class="sm:col-1"></div>
-                    <div class="sm:col-2 text-end form-input-wrapper-med">
+                    <div class="form-input-wrapper-sm"></div>
+                    <div class="text-end form-input-wrapper-md">
                         <button class="btn-solid theme-primary" type="submit">Add user</button>
-<!--                        <button class="btn-solid theme-secondary" type="submit">Add user</button>-->
                     </div>
                 </div>
 

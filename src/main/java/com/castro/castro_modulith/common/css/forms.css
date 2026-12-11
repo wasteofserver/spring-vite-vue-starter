@@ -1,3 +1,8 @@
-.form-input-wrapper-med {
+.form-input-wrapper-sm {
+    flex: 0 1 80px;
+}
+
+.form-input-wrapper-md {
     flex: 0 1 300px;
 }
+
