@@ -3,6 +3,11 @@
 @import "footer.css";
 
 :root {
+    /* don't allow dark schemes */
+    color-scheme: light only;
+}
+
+:root {
     /* Primary: your blues */
     --bs-primary-base: var(--color-primary);
     --bs-primary-bg: var(--color-primary);

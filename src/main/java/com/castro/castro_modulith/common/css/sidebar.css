@@ -9,6 +9,7 @@
 .app-sidebar[data-collapsed="true"],
 html[data-sidebar-collapsed="true"] .app-sidebar {
     flex-basis: 4.5rem;
+    min-width: 66px;
 }
 
 .app-sidebar__toggle {
