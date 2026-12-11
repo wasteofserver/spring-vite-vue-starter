@@ -61,7 +61,7 @@ public class SecurityConfig {
                         .requestMatchers("/vite/assets/**").permitAll()
                         .requestMatchers("/favicon.ico", "/images/**").permitAll()
                         .requestMatchers(setupAllowedOnlyWhenEmpty).permitAll()
-                        .requestMatchers("/system-preferences", "/system-preferences/**").hasRole("ADMIN")
+                        .requestMatchers("/settings", "/settings/**").hasRole("ADMIN")
                         .requestMatchers(
                                 "/login"
                         ).permitAll()

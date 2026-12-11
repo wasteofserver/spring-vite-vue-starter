@@ -95,21 +95,21 @@ class SessionRestartTests {
             String traderHome = getPage(traderClient, base, "/");
             assertTrue(traderHome.contains("trader"), traderHome);
             assertTrue(traderHome.contains("Log out"), traderHome);
-            assertFalse(traderHome.contains("System preferences"), traderHome);
+            assertFalse(traderHome.contains("href=\"/settings\""), traderHome);
 
             JdbcTemplate jdbcTemplate = context.getBean(JdbcTemplate.class);
             assertTrue(jdbcTemplate.queryForObject(
                     "SELECT COUNT(*) FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", Integer.class, "trader") > 0);
 
-            String preferencesPage = getPage(adminClient, base, "/system-preferences");
-            String csrfToken = csrfToken(preferencesPage);
+            String usersPage = getPage(adminClient, base, "/settings/users");
+            String csrfToken = csrfToken(usersPage);
             HttpResponse<String> disable = adminClient.send(HttpRequest.newBuilder(
-                            URI.create(base + "/system-preferences/users/" + trader.getId() + "/disable"))
+                            URI.create(base + "/settings/users/" + trader.getId() + "/disable"))
                     .header("Content-Type", "application/x-www-form-urlencoded")
                     .POST(HttpRequest.BodyPublishers.ofString("_csrf=" + encode(csrfToken)))
                     .build(), HttpResponse.BodyHandlers.ofString());
             assertEquals(302, disable.statusCode());
-            assertEquals("/system-preferences", disable.headers().firstValue("Location").orElseThrow());
+            assertEquals("/settings/users", disable.headers().firstValue("Location").orElseThrow());
             assertEquals(0, jdbcTemplate.queryForObject(
                     "SELECT COUNT(*) FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", Integer.class, "trader"));
 
@@ -130,8 +130,8 @@ class SessionRestartTests {
     private void assertAccountNavigation(String page) throws NoSuchAlgorithmException {
         assertTrue(page.contains("restart-user"), page);
         assertTrue(page.contains("https://www.gravatar.com/avatar/" + sha256("restart@example.com") + "?d=identicon&amp;s=30"), page);
-        assertTrue(page.contains("System preferences"), page);
-        assertTrue(page.contains("/system-preferences"), page);
+        assertTrue(page.contains("Settings"), page);
+        assertTrue(page.contains("/settings"), page);
         assertTrue(page.contains("Log out"), page);
         assertTrue(page.contains("action=\"/logout\""), page);
     }

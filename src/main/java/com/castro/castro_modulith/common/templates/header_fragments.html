@@ -49,7 +49,7 @@
                 <span class="account-caret" aria-hidden="true">▾</span>
             </summary>
             <div class="account-dropdown-menu">
-                <a href="/system-preferences" th:if="${currentUserIsAdmin}">System preferences</a>
+                <a th:href="@{/settings}" th:if="${currentUserIsAdmin}">Settings</a>
                 <form th:action="@{/logout}" method="post">
                     <button type="submit">Log out</button>
                 </form>

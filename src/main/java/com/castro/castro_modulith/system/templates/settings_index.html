@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings - Castro Home One</title>
+    <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
+
+<div class="d-flex flex-grow-1">
+    <th:block th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('settings')}"></th:block>
+    <main class="flex-grow-1 p-4 pt-2">
+        <th:block th:replace="~{common/templates/breadcrumbs :: breadcrumb(${crumbs})}"></th:block>
+        <header class="mb-6">
+            <h1>Settings</h1>
+        </header>
+        <ul>
+            <li><a th:href="@{/settings/users}">Users</a></li>
+        </ul>
+    </main>
+</div>
+
+<th:block th:replace="~{common/templates/footer_fragments :: footer}"></th:block>
+<th:block th:replace="~{common/templates/header_fragments :: globalFooterAssets}"></th:block>
+</body>
+</html>

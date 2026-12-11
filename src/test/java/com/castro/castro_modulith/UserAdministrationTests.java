@@ -44,36 +44,53 @@ class UserAdministrationTests {
     }
 
     @Test
+    void rendersTheSettingsOptionsForAdministrators() throws Exception {
+        mockMvc.perform(get("/settings").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("system/templates/settings_index"))
+                .andExpect(content().string(containsString("<h1>Settings</h1>")))
+                .andExpect(content().string(containsString("href=\"/settings/users\"")))
+                .andExpect(content().string(not(containsString("admin@example.com"))));
+    }
+
+    @Test
     void rendersTheUsersPageForAdministrators() throws Exception {
-        mockMvc.perform(get("/system-preferences").with(user("admin").roles("ADMIN")))
+        mockMvc.perform(get("/settings/users").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("system/templates/system_preferences_users"))
-                .andExpect(content().string(containsString("System preferences")))
+                .andExpect(content().string(containsString("href=\"/settings\"")))
                 .andExpect(content().string(containsString("Users")))
+                .andExpect(content().string(containsString("action=\"/settings/users\"")))
                 .andExpect(content().string(containsString("admin@example.com")))
                 .andExpect(content().string(containsString("trader@example.com")));
     }
 
     @Test
     void restrictsTheUsersPageToAdministrators() throws Exception {
-        mockMvc.perform(get("/system-preferences").with(user("trader").roles("USER")))
+        mockMvc.perform(get("/settings").with(user("trader").roles("USER")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/settings/users").with(user("trader").roles("USER")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/settings/users").with(user("trader").roles("USER")).with(csrf()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/settings/users/1/disable").with(user("trader").roles("USER")).with(csrf()))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    void onlyShowsSystemPreferencesInTheAccountMenuForAdministrators() throws Exception {
+    void onlyShowsSettingsInTheAccountMenuForAdministrators() throws Exception {
         mockMvc.perform(get("/").with(user("trader").roles("USER")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("System preferences"))));
+                .andExpect(content().string(not(containsString("href=\"/settings\""))));
 
         mockMvc.perform(get("/").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("System preferences")));
+                .andExpect(content().string(containsString("href=\"/settings\">Settings</a>")));
     }
 
     @Test
     void createsUsersWithAnEncodedPassword() throws Exception {
-        mockMvc.perform(post("/system-preferences")
+        mockMvc.perform(post("/settings/users")
                         .with(user("admin").roles("ADMIN"))
                         .with(csrf())
                         .param("name", "New Trader")
@@ -82,7 +99,7 @@ class UserAdministrationTests {
                         .param("password", "strong-password")
                         .param("role", "USER"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/system-preferences"));
+                .andExpect(redirectedUrl("/settings/users"));
 
         CastroUser created = userRepository.findByUsername("new-trader").orElseThrow();
         assertEquals("New Trader", created.getName());
@@ -93,14 +110,31 @@ class UserAdministrationTests {
     }
 
     @Test
+    void invalidUserCreationRendersUsersWithBreadcrumbsAndWithoutPassword() throws Exception {
+        mockMvc.perform(post("/settings/users")
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .param("name", "New Trader")
+                        .param("username", "new-trader")
+                        .param("email", "invalid")
+                        .param("password", "strong-password")
+                        .param("role", "USER"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("system/templates/system_preferences_users"))
+                .andExpect(content().string(containsString("href=\"/settings\"")))
+                .andExpect(content().string(containsString("admin@example.com")))
+                .andExpect(content().string(not(containsString("strong-password"))));
+    }
+
+    @Test
     void disablesUsersWithoutDeletingTheirAccounts() throws Exception {
         CastroUser trader = userRepository.findByUsername("trader").orElseThrow();
 
-        mockMvc.perform(post("/system-preferences/users/{id}/disable", trader.getId())
+        mockMvc.perform(post("/settings/users/{id}/disable", trader.getId())
                         .with(user("admin").roles("ADMIN"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/system-preferences"))
+                .andExpect(redirectedUrl("/settings/users"))
                 .andExpect(flash().attribute("successMessage", "User 'trader' disabled."));
 
         CastroUser disabled = userRepository.findById(trader.getId()).orElseThrow();
@@ -113,11 +147,11 @@ class UserAdministrationTests {
         trader.setEnabled(false);
         userRepository.saveAndFlush(trader);
 
-        mockMvc.perform(post("/system-preferences/users/{id}/enable", trader.getId())
+        mockMvc.perform(post("/settings/users/{id}/enable", trader.getId())
                         .with(user("admin").roles("ADMIN"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/system-preferences"))
+                .andExpect(redirectedUrl("/settings/users"))
                 .andExpect(flash().attribute("successMessage", "User 'trader' enabled."));
 
         assertTrue(userRepository.findById(trader.getId()).orElseThrow().isEnabled());
@@ -138,7 +172,7 @@ class UserAdministrationTests {
     void doesNotAllowAdministratorsToDisableTheirOwnAccount() throws Exception {
         CastroUser admin = userRepository.findByUsername("admin").orElseThrow();
 
-        mockMvc.perform(post("/system-preferences/users/{id}/disable", admin.getId())
+        mockMvc.perform(post("/settings/users/{id}/disable", admin.getId())
                         .with(user("admin").roles("ADMIN"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection());

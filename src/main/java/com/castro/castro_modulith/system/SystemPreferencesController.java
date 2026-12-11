@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-@RequestMapping("/system-preferences")
+@RequestMapping("/settings")
 public class SystemPreferencesController {
 
     private final UserAdministrationService userAdministrationService;
@@ -23,18 +23,28 @@ public class SystemPreferencesController {
     }
 
     @GetMapping
+    public String settings(Model model) {
+        model.addAttribute("crumbs", new Crumb[] {new Crumb("Settings", "/settings")});
+        return "system/templates/settings_index";
+    }
+
+    @GetMapping("/users")
     public String users(@ModelAttribute("form") UserCreationForm form, Model model) {
+        return renderUsersPage(form, model);
+    }
+
+    private String renderUsersPage(UserCreationForm form, Model model) {
         Crumb[] crumbs = new Crumb[] {
-                new Crumb("System", "/system-preferences"),
-                new Crumb("Users", "/system-preferences/users")
+                new Crumb("Settings", "/settings"),
+                new Crumb("Users", "/settings/users")
         };
         model.addAttribute("crumbs", crumbs);
-
+        form.clearPassword();
         model.addAttribute("users", userAdministrationService.listUsers());
         return "system/templates/system_preferences_users";
     }
 
-    @PostMapping
+    @PostMapping("/users")
     public String createUser(@Valid @ModelAttribute("form") UserCreationForm form,
                              BindingResult bindingResult,
                              Model model,
@@ -55,7 +65,7 @@ public class SystemPreferencesController {
         }
 
         redirectAttributes.addFlashAttribute("successMessage", "User '" + form.getUsername() + "' created successfully.");
-        return "redirect:/system-preferences";
+        return "redirect:/settings/users";
     }
 
     @PostMapping("/users/{userId}/disable")
@@ -67,7 +77,7 @@ public class SystemPreferencesController {
         } catch (UserAdministrationService.UserAdministrationException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
-        return "redirect:/system-preferences";
+        return "redirect:/settings/users";
     }
 
     @PostMapping("/users/{userId}/enable")
@@ -79,12 +89,6 @@ public class SystemPreferencesController {
         } catch (UserAdministrationService.UserAdministrationException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
         }
-        return "redirect:/system-preferences";
-    }
-
-    private String renderUsersPage(UserCreationForm form, Model model) {
-        form.clearPassword();
-        model.addAttribute("users", userAdministrationService.listUsers());
-        return "system/templates/system_preferences_users";
+        return "redirect:/settings/users";
     }
 }

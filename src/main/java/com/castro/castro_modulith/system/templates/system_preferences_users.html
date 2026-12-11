@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>System preferences - Castro Home One</title>
+    <title>Users - Castro Home One</title>
 
     <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
 
@@ -30,7 +30,7 @@
 <th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
 
 <div class="d-flex flex-grow-1">
-    <th:block th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('system-preferences')}"></th:block>
+    <th:block th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('settings')}"></th:block>
 
     <main class="flex-grow-1 p-4 pt-2">
         <th:block th:replace="~{common/templates/breadcrumbs :: breadcrumb(${crumbs})}"></th:block>
@@ -53,7 +53,7 @@
         <div class="row g-4">
         <section class="col-12 md:col-auto me-12" aria-labelledby="add-user-heading">
             <h2 id="add-user-heading" class="h4 title-spacer">New User</h2>
-            <form th:action="@{/system-preferences}" th:object="${form}" method="post">
+            <form th:action="@{/settings/users}" th:object="${form}" method="post">
 
                 <div class="row g-3 flex-nowrap align-items-center mb-3">
                     <label class="col-form-label text-end form-input-wrapper-sm" for="name">Name</label>
@@ -158,7 +158,7 @@
                         <td>
                             <!-- Clickable Enabled badge -> POST /disable (except current user) -->
                             <form th:if="${user.enabled and user.username != currentUsername}"
-                                  th:action="@{/system-preferences/users/{userId}/disable(userId=${user.id})}"
+                                  th:action="@{/settings/users/{userId}/disable(userId=${user.id})}"
                                   method="post"
                                   class="d-inline">
                                 <button type="submit"
@@ -175,7 +175,7 @@
 
                             <!-- Clickable Disabled badge -> POST /enable -->
                             <form th:unless="${user.enabled}"
-                                  th:action="@{/system-preferences/users/{userId}/enable(userId=${user.id})}"
+                                  th:action="@{/settings/users/{userId}/enable(userId=${user.id})}"
                                   method="post"
                                   class="d-inline">
                                 <button type="submit"
