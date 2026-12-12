@@ -74,10 +74,6 @@ The page then loads the module-local JavaScript and CSS from Vite, including hot
 
 Shared frontend files live in `src/main/resources/static`: `css/global.css` and `js/global.js` are served by Spring in both development and production. Keep page-specific styles and scripts beside their modules under `src/main/java/com/castro/castro_modulith`; those files are built and hot-reloaded by Vite. The shared static files do not use Vite HMR, so after editing them, rebuild/copy application resources (for example, run `mvn resources:resources`) and refresh the browser.
 
-## Tests
+## Icons
 
-```powershell
-.\mvnw.cmd test
-```
-
-The tests verify both pages, shared and production frontend assets, Vite development asset URLs, and Spring Modulith module boundaries.
+Current SVG icons come from Lucide - https://lucide.dev/icons/

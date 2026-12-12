@@ -16,9 +16,58 @@
         <header class="mb-6">
             <h1>Settings</h1>
         </header>
-        <ul>
-            <li><a th:href="@{/settings/users}">Users</a></li>
-        </ul>
+
+        <style>
+            .card {
+                transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            }
+            .card:hover {
+                border-color: var(--bs-border-color-translucent);
+                background-color: var(--color-surface);
+                box-shadow: var(--bs-box-shadow-sm);
+                transform: translateX(3px);
+            }
+            .card:hover .setting-icon {
+                background-color: var(--bs-primary-bg-subtle);
+                color: var(--bs-primary);
+            }
+        </style>
+
+
+        <div class="d-flex flex-column gap-2" style="max-width: 380px;">
+            <a th:href="@{/settings/users}" class="card card-body p-3 text-decoration-none text-reset shadow-sm">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="p-2 rounded bg-body-secondary text-primary flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M17 21a5 5 0 0 0-10 0"/>
+                            <path d="M22 10.5a3.5 3.5 0 0 0-5.507-2.868"/>
+                            <path d="M7.507 7.632A3.5 3.5 0 0 0 2 10.5"/>
+                            <circle cx="12" cy="13" r="3"/>
+                            <circle cx="18.5" cy="4.5" r="2.5"/>
+                            <circle cx="5.5" cy="4.5" r="2.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="fw-semibold">Users</div>
+                        <small class="text-body-secondary d-block">Add and manage existing members.</small>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Second card example to show uniform vertical stacking -->
+            <a th:href="@{/settings/email}" class="card card-body p-3 text-decoration-none text-reset shadow-sm">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="p-2 rounded bg-body-secondary text-primary flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail-check preview-icon"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="m16 19 2 2 4-4"/></svg>
+                    </div>
+                    <div>
+                        <div class="fw-semibold">Email</div>
+                        <small class="text-body-secondary d-block">Check and test email settings.</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+
     </main>
 </div>
 

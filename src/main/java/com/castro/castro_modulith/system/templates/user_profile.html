@@ -16,6 +16,7 @@
 
         <header class="mb-6">
             <h1>Profile</h1>
+            <p class="text-muted mb-0">Check and update your details.</p>
         </header>
 
         <div class="alert theme-success w-fit mb-6" role="status" th:if="${successMessage}">
@@ -27,58 +28,71 @@
             <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
 
-        <div class="mb-3" style="margin-left: 378px;" th:if="${!#strings.isEmpty(profile.avatarUrl) and !#strings.isEmpty(#strings.trim(profile.avatarUrl))}">
+        <div class="mb-3" style="margin-left: 378px;"
+             th:if="${!#strings.isEmpty(profile.avatarUrl) and !#strings.isEmpty(#strings.trim(profile.avatarUrl))}">
             <img class="account-avatar" th:src="${profile.avatarUrl}" th:alt="|${profile.name}'s avatar|">
         </div>
 
-        <form th:action="${formAction}" th:object="${form}" method="post">
-            <div class="row g-3 flex-nowrap align-items-center mb-3">
-                <label class="col-form-label text-end form-input-wrapper-sm" for="name">Name</label>
-                <div class="form-input-wrapper-md">
-                    <input class="form-control" id="name" type="text" th:field="*{name}" th:errorclass="is-invalid"
-                           th:aria-describedby="${#fields.hasErrors('name')} ? 'nameFeedback'" required>
-                    <div id="nameFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-                </div>
-            </div>
-            <div class="row g-3 flex-nowrap align-items-center mb-3">
-                <label class="col-form-label text-end form-input-wrapper-sm" for="username">Username</label>
-                <div class="form-input-wrapper-md">
-                    <input class="form-control" id="username" type="text" th:field="*{username}" th:errorclass="is-invalid"
-                           th:aria-describedby="${#fields.hasErrors('username')} ? 'usernameFeedback'" required>
-                    <div id="usernameFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
-                </div>
-            </div>
-            <div class="row g-3 flex-nowrap align-items-center mb-3">
-                <label class="col-form-label text-end form-input-wrapper-sm" for="email">Email</label>
-                <div class="form-input-wrapper-md">
-                    <input class="form-control" id="email" type="email" th:field="*{email}" th:errorclass="is-invalid"
-                           th:aria-describedby="${#fields.hasErrors('email')} ? 'emailFeedback'" required>
-                    <div id="emailFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
-                </div>
-            </div>
-            <div class="row g-3 flex-nowrap align-items-center mb-3">
-                <label class="col-form-label text-end form-input-wrapper-sm" for="avatarUrl">Avatar URL</label>
-                <div class="form-input-wrapper-md">
-                    <input class="form-control" id="avatarUrl" type="url" pattern="[hH][tT][tT][pP][sS]://.*" th:field="*{avatarUrl}" th:errorclass="is-invalid"
-                           th:aria-describedby="${#fields.hasErrors('avatarUrl')} ? 'avatarUrlHelp avatarUrlFeedback' : 'avatarUrlHelp'" placeholder="Optional HTTPS URL.">
-                    <div id="avatarUrlFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('avatarUrl')}" th:errors="*{avatarUrl}"></div>
-                </div>
-            </div>
-            <div th:if="${#fields.hasGlobalErrors()}" class="row g-3 flex-nowrap mb-3">
-                <div class="form-input-wrapper-sm"></div>
-                <div class="form-input-wrapper-md">
-                    <div class="alert theme-danger" role="alert">
-                        <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+        <div class="w-fit">
+            <h2 id="user-list-heading" class="h4 title-spacer" th:text="|${form.name} - Profile|">User - Profile</h2>
+
+            <form th:action="${formAction}" th:object="${form}" method="post">
+                <div class="row g-3 flex-nowrap align-items-center mb-3">
+                    <label class="col-form-label text-end form-input-wrapper-sm" for="name">Name</label>
+                    <div class="form-input-wrapper-md">
+                        <input class="form-control" id="name" type="text" th:field="*{name}" th:errorclass="is-invalid"
+                               th:aria-describedby="${#fields.hasErrors('name')} ? 'nameFeedback'" required>
+                        <div id="nameFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                             th:errors="*{name}"></div>
                     </div>
                 </div>
-            </div>
-            <div class="row g-3 flex-nowrap align-items-center mb-3">
-                <div class="form-input-wrapper-sm"></div>
-                <div class="text-end form-input-wrapper-md">
-                    <button class="btn-solid theme-primary" type="submit">Save profile</button>
+                <div class="row g-3 flex-nowrap align-items-center mb-3">
+                    <label class="col-form-label text-end form-input-wrapper-sm" for="username">Username</label>
+                    <div class="form-input-wrapper-md">
+                        <input class="form-control" id="username" type="text" th:field="*{username}"
+                               th:errorclass="is-invalid"
+                               th:aria-describedby="${#fields.hasErrors('username')} ? 'usernameFeedback'" required>
+                        <div id="usernameFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('username')}"
+                             th:errors="*{username}"></div>
+                    </div>
                 </div>
-            </div>
-        </form>
+                <div class="row g-3 flex-nowrap align-items-center mb-3">
+                    <label class="col-form-label text-end form-input-wrapper-sm" for="email">Email</label>
+                    <div class="form-input-wrapper-md">
+                        <input class="form-control" id="email" type="email" th:field="*{email}"
+                               th:errorclass="is-invalid"
+                               th:aria-describedby="${#fields.hasErrors('email')} ? 'emailFeedback'" required>
+                        <div id="emailFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                             th:errors="*{email}"></div>
+                    </div>
+                </div>
+                <div class="row g-3 flex-nowrap align-items-center mb-3">
+                    <label class="col-form-label text-end form-input-wrapper-sm" for="avatarUrl">Avatar URL</label>
+                    <div class="form-input-wrapper-md">
+                        <input class="form-control" id="avatarUrl" type="url" pattern="[hH][tT][tT][pP][sS]://.*"
+                               th:field="*{avatarUrl}" th:errorclass="is-invalid"
+                               th:aria-describedby="${#fields.hasErrors('avatarUrl')} ? 'avatarUrlHelp avatarUrlFeedback' : 'avatarUrlHelp'"
+                               placeholder="Optional HTTPS URL.">
+                        <div id="avatarUrlFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('avatarUrl')}"
+                             th:errors="*{avatarUrl}"></div>
+                    </div>
+                </div>
+                <div th:if="${#fields.hasGlobalErrors()}" class="row g-3 flex-nowrap mb-3">
+                    <div class="form-input-wrapper-sm"></div>
+                    <div class="form-input-wrapper-md">
+                        <div class="alert theme-danger" role="alert">
+                            <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3 flex-nowrap align-items-center mb-3">
+                    <div class="form-input-wrapper-sm"></div>
+                    <div class="text-end form-input-wrapper-md">
+                        <button class="btn-solid theme-primary" type="submit">Save profile</button>
+                    </div>
+                </div>
+            </form>
+        </div>
 
         <form th:if="${testEmailAction != null}" th:action="${testEmailAction}" method="post">
             <button class="btn-solid theme-secondary" type="submit">Send test email</button>
