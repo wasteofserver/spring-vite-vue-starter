@@ -30,7 +30,7 @@
 
         <div class="mb-3" style="margin-left: 378px;"
              th:if="${!#strings.isEmpty(profile.avatarUrl) and !#strings.isEmpty(#strings.trim(profile.avatarUrl))}">
-            <img class="account-avatar" th:src="${profile.avatarUrl}" th:alt="|${profile.name}'s avatar|">
+            <img class="account-avatar" th:src="${profile.avatarUrl}" th:alt="|${profile.name} avatar|">
         </div>
 
         <div class="w-fit">
@@ -94,9 +94,6 @@
             </form>
         </div>
 
-        <form th:if="${testEmailAction != null}" th:action="${testEmailAction}" method="post">
-            <button class="btn-solid theme-secondary" type="submit">Send test email</button>
-        </form>
     </main>
 </div>
 

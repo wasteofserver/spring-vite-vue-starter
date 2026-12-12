@@ -23,12 +23,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class ProfileController {
     private final UserAdministrationService users;
-    private final ProfileMailService mail;
     private final SecurityContextRepository securityContexts = new HttpSessionSecurityContextRepository();
 
-    public ProfileController(UserAdministrationService users, ProfileMailService mail) {
+    public ProfileController(UserAdministrationService users) {
         this.users = users;
-        this.mail = mail;
     }
 
     @GetMapping("/profile")
@@ -58,17 +56,6 @@ public class ProfileController {
                 authentication, model, redirect, request, response);
     }
 
-    @PostMapping("/profile/test-email")
-    public String testEmail(Authentication authentication, RedirectAttributes redirect) {
-        Profile profile = findOwn(authentication);
-        try {
-            mail.sendTestEmail(profile.email());
-            redirect.addFlashAttribute("successMessage", "Test email sent to " + profile.email() + ".");
-        } catch (IllegalStateException exception) {
-            redirect.addFlashAttribute("errorMessage", exception.getMessage());
-        }
-        return "redirect:/profile";
-    }
 
     private String update(Profile profile, boolean own, ProfileForm form, BindingResult errors,
                           Authentication authentication, Model model, RedirectAttributes redirect,
@@ -108,7 +95,6 @@ public class ProfileController {
     private String render(Profile profile, boolean own, Model model) {
         model.addAttribute("profile", profile);
         model.addAttribute("formAction", own ? "/profile" : "/settings/users/" + profile.id());
-        model.addAttribute("testEmailAction", own ? "/profile/test-email" : null);
         model.addAttribute("crumbs", own ? new Crumb[] {new Crumb("Profile", "/profile")}
                 : new Crumb[] {new Crumb("Settings", "/settings"), new Crumb("Users", "/settings/users"),
                 new Crumb(profile.username(), null)});

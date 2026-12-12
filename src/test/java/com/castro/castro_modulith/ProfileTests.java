@@ -22,7 +22,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:sqlite:file:profile-tests?mode=memory&cache=shared")
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:sqlite:file:profile-tests?mode=memory&cache=shared",
+        "spring.mail.host=smtp.example.com", "spring.mail.port=2525", "spring.mail.username=mailer@example.com",
+        "spring.mail.password=secret-password", "app.mail.from=sender@example.com"})
 @AutoConfigureMockMvc
 class ProfileTests {
     @Autowired private MockMvc mockMvc;
@@ -46,7 +48,7 @@ class ProfileTests {
         mockMvc.perform(get("/profile").with(user("trader").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("trader@example.com")))
-                .andExpect(content().string(containsString("/profile/test-email")));
+                .andExpect(content().string(not(containsString("Send test email"))));
         mockMvc.perform(get("/profile")).andExpect(status().is3xxRedirection());
     }
 
@@ -58,7 +60,7 @@ class ProfileTests {
         mockMvc.perform(get("/settings/users/{id}", id).with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("trader@example.com")))
-                .andExpect(content().string(not(containsString("/profile/test-email"))));
+                .andExpect(content().string(not(containsString("Send test email"))));
         mockMvc.perform(get("/settings/users/{id}", id).with(user("trader").roles("USER")))
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/settings/users/{id}", id).with(user("trader").roles("USER")).with(csrf()))
@@ -110,14 +112,28 @@ class ProfileTests {
 
     @Test
     void testEmailUsesTheAuthenticatedUsersStoredAddressAndReportsFailures() throws Exception {
-        mockMvc.perform(post("/profile/test-email").with(user("trader").roles("USER")).with(csrf())
+        mockMvc.perform(get("/settings/email").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("smtp.example.com")))
+                .andExpect(content().string(containsString("2525")))
+                .andExpect(content().string(containsString("mailer@example.com")))
+                .andExpect(content().string(containsString("sender@example.com")))
+                .andExpect(content().string(containsString("admin@example.com")))
+                .andExpect(content().string(containsString("/settings/email/test")))
+                .andExpect(content().string(not(containsString("secret-password"))));
+        mockMvc.perform(get("/settings/email").with(user("trader").roles("USER")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/settings/email/test").with(user("trader").roles("USER")).with(csrf()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/settings/email/test").with(user("admin").roles("ADMIN")).with(csrf())
                         .param("email", "someone@example.com"))
-                .andExpect(redirectedUrl("/profile"));
-        verify(mail).sendTestEmail("trader@example.com");
-        doThrow(new IllegalStateException("Mail is not configured.")).when(mail).sendTestEmail("trader@example.com");
-        mockMvc.perform(post("/profile/test-email").with(user("trader").roles("USER")).with(csrf()))
+                .andExpect(redirectedUrl("/settings/email"))
+                .andExpect(flash().attribute("successMessage", "Test email sent to admin@example.com."));
+        verify(mail).sendTestEmail("admin@example.com");
+        doThrow(new IllegalStateException("Mail is not configured.")).when(mail).sendTestEmail("admin@example.com");
+        mockMvc.perform(post("/settings/email/test").with(user("admin").roles("ADMIN")).with(csrf()))
                 .andExpect(flash().attribute("errorMessage", "Mail is not configured."));
-        mockMvc.perform(post("/profile/test-email").with(user("trader").roles("USER")))
+        mockMvc.perform(post("/settings/email/test").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isForbidden());
     }
 

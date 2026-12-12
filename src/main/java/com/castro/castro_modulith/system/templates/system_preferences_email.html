@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Email - Castro Home One</title>
+    <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
+
+<div class="d-flex flex-grow-1">
+    <th:block th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('settings')}"></th:block>
+    <main class="flex-grow-1 p-4 pt-2">
+        <th:block th:replace="~{common/templates/breadcrumbs :: breadcrumb(${crumbs})}"></th:block>
+        <header class="mb-6">
+            <h1>Email</h1>
+            <p class="text-muted mb-0">Check and test the current email configuration.</p>
+        </header>
+
+        <div class="alert theme-success w-fit mb-6" role="status" th:if="${successMessage}">
+            <p th:text="${successMessage}"></p>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div class="alert theme-danger w-fit mb-6" role="alert" th:if="${errorMessage}">
+            <p th:text="${errorMessage}"></p>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="w-fit ">
+            <h2 class="h4 title-spacer">SMTP configuration</h2>
+
+            <table class="table align-middle table-spaced table-hover text-nowrap sortable">
+                <thead>
+                <tr>
+                    <th scope="col" data-sort class="text-nowrap">var</th>
+                    <th scope="col" data-sort class="text-nowrap">value</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><b>Hostname</b></td>
+                    <td th:text="${smtpHost}"></td>
+                </tr>
+                <tr>
+                    <td><b>Port</b></td>
+                    <td th:text="${smtpPort}"></td>
+                </tr>
+                <tr>
+                    <td><b>Username</b></td>
+                    <td th:text="${smtpUsername}"></td>
+                </tr>
+                <tr>
+                    <td><b>From address</b></td>
+                    <td th:text="${fromAddress}"></td>
+                </tr>
+                <tr>
+                    <td><b>SSL enabled</b></td>
+                    <td th:text="${smtpSsl}"></td>
+                </tr>
+                <tr>
+                    <td><b>SMTP authentication</b></td>
+                    <td th:text="${smtpAuth}"></td>
+                </tr>
+                <tr>
+                    <td><b>STARTTLS enabled</b></td>
+                    <td th:text="${smtpStarttls}"></td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <p>Send a test email to <strong th:text="${recipient}"></strong>.</p>
+        <form th:action="@{/settings/email/test}" method="post">
+            <button class="btn-solid theme-secondary" type="submit">Send test email</button>
+        </form>
+
+    </main>
+</div>
+
+<th:block th:replace="~{common/templates/footer_fragments :: footer}"></th:block>
+<th:block th:replace="~{common/templates/header_fragments :: globalFooterAssets}"></th:block>
+</body>
+</html>
