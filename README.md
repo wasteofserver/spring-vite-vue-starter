@@ -44,6 +44,17 @@ Open <http://localhost:8080> to see the Thymeleaf-rendered page.
 
 Login sessions are stored in the SQLite database at `data/castro.db` and survive application restarts while the session is unexpired and the browser retains its session cookie. Logging out invalidates the session; closing the browser may discard the cookie. The database path is relative to the application's working directory.
 
+## Email
+
+You should configure email settings on an .env file
+
+```properties
+MAIL_HOST=
+MAIL_PORT=
+MAIL_USERNAME=
+MAIL_PASSWORD=
+```
+
 ## Vite development server
 
 Install frontend dependencies and start Vite in one terminal:

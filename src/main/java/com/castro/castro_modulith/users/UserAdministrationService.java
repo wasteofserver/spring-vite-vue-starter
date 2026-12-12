@@ -2,10 +2,16 @@ package com.castro.castro_modulith.users;
 
 import com.castro.castro_modulith.users.internal.CastroUser;
 import com.castro.castro_modulith.users.internal.UserRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -58,6 +64,57 @@ public class UserAdministrationService {
     }
 
     @Transactional(readOnly = true)
+    public Optional<Profile> findProfileById(Long id) {
+        return userRepository.findById(id).map(UserAdministrationService::toProfile);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Profile> findProfileByUsername(String username) {
+        return userRepository.findByUsername(username).map(UserAdministrationService::toProfile);
+    }
+
+    @Transactional
+    public Profile updateProfile(Long id, String username, String email, String name, String avatarUrl) {
+        CastroUser user = userRepository.findById(id)
+                .orElseThrow(() -> new UserAdministrationException("That user could not be found."));
+        if (userRepository.findByUsername(username).filter(existing -> !existing.getId().equals(id)).isPresent()) {
+            throw new UserAlreadyExistsException("Username is already taken");
+        }
+        if (userRepository.findByEmail(email).filter(existing -> !existing.getId().equals(id)).isPresent()) {
+            throw new UserAlreadyExistsException("Email is already taken");
+        }
+
+        String oldUsername = user.getUsername();
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setName(name);
+        user.setAvatarUrl(avatarUrl);
+        userRepository.saveAndFlush(user);
+
+        if (!oldUsername.equals(username)) {
+            String currentSessionId = currentSessionIdFor(oldUsername);
+            if (currentSessionId == null) {
+                jdbcTemplate.update("DELETE FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", oldUsername);
+            } else {
+                jdbcTemplate.update("DELETE FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ? AND SESSION_ID <> ?",
+                        oldUsername, currentSessionId);
+            }
+        }
+        return toProfile(user);
+    }
+
+    private static String currentSessionIdFor(String username) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated() || !username.equals(authentication.getName())
+                || !(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)) {
+            return null;
+        }
+        HttpServletRequest request = attributes.getRequest();
+        HttpSession session = request.getSession(false);
+        return session == null ? null : session.getId();
+    }
+
+    @Transactional(readOnly = true)
     public Optional<UserAccount> findByUsernameOrEmail(String usernameOrEmail) {
         return userRepository.findByUsername(usernameOrEmail)
                 .or(() -> userRepository.findByEmail(usernameOrEmail))
@@ -67,6 +124,10 @@ public class UserAdministrationService {
     private static UserAccount toUserAccount(CastroUser user) {
         return new UserAccount(user.getId(), user.getUsername(), user.getEmail(), user.getPasswordHash(),
                 user.getName(), user.getRole(), user.getLastLoginAt(), user.isEnabled());
+    }
+
+    private static Profile toProfile(CastroUser user) {
+        return new Profile(user.getId(), user.getUsername(), user.getEmail(), user.getName(), user.getAvatarUrl());
     }
 
     @Transactional(readOnly = true)
@@ -152,6 +213,9 @@ public class UserAdministrationService {
 
     public record UserAccount(Long id, String username, String email, String passwordHash, String name,
                               String role, LocalDateTime lastLoginAt, boolean enabled) {
+    }
+
+    public record Profile(Long id, String username, String email, String name, String avatarUrl) {
     }
 
     public record UserView(Long id, String username, String email, String name, String role, boolean enabled) {

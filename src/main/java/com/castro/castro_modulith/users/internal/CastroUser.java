@@ -24,6 +24,9 @@ public class CastroUser {
     @Column(nullable = false, length = 150)
     private String name;
 
+    @Column(name = "avatar_url", length = 2048)
+    private String avatarUrl;
+
     @Column(nullable = false, length = 30)
     private String role = "USER";
 
@@ -67,6 +70,14 @@ public class CastroUser {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
     }
 
     public String getRole() {

@@ -151,7 +151,7 @@
                     </thead>
                     <tbody>
                     <tr th:each="user : ${users}">
-                        <td th:text="${user.name}">Name</td>
+                        <td><a th:href="@{/settings/users/{userId}(userId=${user.id})}" th:text="${user.name}">Name</a></td>
                         <td th:text="${user.username}">username</td>
                         <td th:text="${user.email}">user@example.com</td>
                         <td th:text="${user.role}">USER</td>

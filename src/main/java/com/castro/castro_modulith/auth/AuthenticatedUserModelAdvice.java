@@ -50,11 +50,13 @@ public class AuthenticatedUserModelAdvice {
                 .map(role -> ("ADMIN".equalsIgnoreCase(role)
                         || "ROLE_ADMIN".equalsIgnoreCase(role)))
                 .orElse(false));
-        String avatarUrl = currentUser
-                .map(UserAdministrationService.UserAccount::email)
-                .filter(email -> !email.isBlank())
-                .map(AuthenticatedUserModelAdvice::gravatarUrl)
-                .orElse(DEFAULT_AVATAR_URL);
+        var profile = users.findProfileByUsername(username);
+        String avatarUrl = profile.map(UserAdministrationService.Profile::avatarUrl)
+                .filter(url -> !url.isBlank())
+                .orElseGet(() -> profile.map(UserAdministrationService.Profile::email)
+                        .filter(email -> !email.isBlank())
+                        .map(AuthenticatedUserModelAdvice::gravatarUrl)
+                        .orElse(DEFAULT_AVATAR_URL));
         model.addAttribute("currentUserAvatarUrl", avatarUrl);
     }
 }

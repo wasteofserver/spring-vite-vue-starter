@@ -127,6 +127,36 @@ class SessionRestartTests {
         }
     }
 
+    @Test
+    void renamingOwnAccountPreservesCurrentSessionAndRevokesOtherSessions() throws Exception {
+        String database = directory.resolve("renamed-sessions.db").toString();
+        HttpClient current = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+        HttpClient other = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+
+        try (ConfigurableApplicationContext context = start(database)) {
+            context.getBean(UserRepository.class).save(createUser("trader", "trader@example.com", "USER",
+                    context.getBean(PasswordEncoder.class)));
+            String base = baseUrl(context);
+            login(current, base, "trader", "password");
+            login(other, base, "trader", "password");
+            String token = csrfToken(getPage(current, base, "/profile"));
+            HttpResponse<String> response = current.send(HttpRequest.newBuilder(URI.create(base + "/profile"))
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString("username=renamed&name=Trader&email=trader%40example.com"
+                            + "&avatarUrl=&_csrf=" + encode(token)))
+                    .build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(302, response.statusCode());
+            assertEquals("/profile", response.headers().firstValue("Location").orElseThrow());
+            assertTrue(getPage(current, base, "/profile").contains("renamed"));
+            assertEquals(302, getPageResponse(other, base, "/profile").statusCode());
+            JdbcTemplate jdbc = context.getBean(JdbcTemplate.class);
+            assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?",
+                    Integer.class, "trader"));
+            assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?",
+                    Integer.class, "renamed"));
+        }
+    }
+
     private void assertAccountNavigation(String page) throws NoSuchAlgorithmException {
         assertTrue(page.contains("restart-user"), page);
         assertTrue(page.contains("https://www.gravatar.com/avatar/" + sha256("restart@example.com") + "?d=identicon&amp;s=30"), page);
