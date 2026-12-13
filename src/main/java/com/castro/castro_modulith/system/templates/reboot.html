@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reboot Application - Castro Home One</title>
+    <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
+
+<div class="d-flex flex-grow-1">
+    <th:block th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('settings')}"></th:block>
+    <main class="flex-grow-1 p-4 pt-2" style="min-width: 0;">
+        <th:block th:replace="~{common/templates/breadcrumbs :: breadcrumb(${crumbs})}"></th:block>
+        <h1>Reboot Application</h1>
+        <p class="text-body-secondary">View application information and restart the application.</p>
+
+        <section class="card shadow-sm mb-4" aria-labelledby="system-information-heading">
+            <div class="card-body">
+                <h2 class="h5" id="system-information-heading">System information</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Uptime</dt>
+                    <dd class="col-sm-8" id="uptime" th:attr="data-seconds=${info.uptimeSeconds}" th:text="|${info.uptimeSeconds} seconds|">0 seconds</dd>
+                    <dt class="col-sm-4">Heap used</dt>
+                    <dd class="col-sm-8" data-bytes th:attr="data-bytes=${info.heapUsedBytes}" th:text="|${info.heapUsedBytes} bytes|">0 bytes</dd>
+                    <dt class="col-sm-4">Maximum heap</dt>
+                    <dd class="col-sm-8" data-bytes th:attr="data-bytes=${info.heapMaxBytes}" th:text="|${info.heapMaxBytes} bytes|">0 bytes</dd>
+                    <dt class="col-sm-4">Non-heap used</dt>
+                    <dd class="col-sm-8" data-bytes th:attr="data-bytes=${info.nonHeapUsedBytes}" th:text="|${info.nonHeapUsedBytes} bytes|">0 bytes</dd>
+                    <dt class="col-sm-4">Available processors</dt>
+                    <dd class="col-sm-8" th:text="${info.availableProcessors}">0</dd>
+                    <dt class="col-sm-4">Threads</dt>
+                    <dd class="col-sm-8" th:text="${info.threadCount}">0</dd>
+                    <dt class="col-sm-4">Java version</dt>
+                    <dd class="col-sm-8" th:text="${info.javaVersion}">Unknown</dd>
+                    <dt class="col-sm-4">Spring Boot version</dt>
+                    <dd class="col-sm-8" th:text="${info.springBootVersion}">Unknown</dd>
+                    <dt class="col-sm-4">Started at</dt>
+                    <dd class="col-sm-8" th:text="${info.startedAt}">Unknown</dd>
+                </dl>
+            </div>
+        </section>
+
+        <section class="card border-warning shadow-sm" aria-labelledby="reboot-heading">
+            <div class="card-body">
+                <h2 class="h5" id="reboot-heading">Restart Application</h2>
+                <p>Castro Home One will be temporarily unavailable while it restarts.</p>
+                <form id="reboot-form" th:action="@{/system/reboot}" method="post">
+                    <button class="btn btn-warning" type="submit" id="reboot-button">Reboot application</button>
+                </form>
+                <p class="mt-3 mb-0" id="reboot-status" role="status" aria-live="polite" hidden></p>
+            </div>
+        </section>
+    </main>
+</div>
+
+<th:block th:replace="~{common/templates/footer_fragments :: footer}"></th:block>
+<th:block th:replace="~{common/templates/header_fragments :: globalFooterAssets}"></th:block>
+<script>
+    const uptime = document.querySelector('#uptime');
+    let seconds = Number(uptime.dataset.seconds);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+        const days = Math.floor(seconds / 86400);
+        seconds %= 86400;
+        const hours = Math.floor(seconds / 3600);
+        seconds %= 3600;
+        const minutes = Math.floor(seconds / 60);
+        seconds %= 60;
+        uptime.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    document.querySelectorAll('[data-bytes]').forEach(element => {
+        let bytes = Number(element.dataset.bytes);
+        if (!Number.isFinite(bytes) || bytes < 0) {
+            element.textContent = 'Unavailable';
+            return;
+        }
+        const units = ['bytes', 'KiB', 'MiB', 'GiB', 'TiB'];
+        let unit = 0;
+        while (bytes >= 1024 && unit < units.length - 1) {
+            bytes /= 1024;
+            unit++;
+        }
+        element.textContent = `${new Intl.NumberFormat(undefined, {maximumFractionDigits: unit ? 2 : 0}).format(bytes)} ${units[unit]}`;
+    });
+
+    document.querySelector('#reboot-form').addEventListener('submit', event => {
+        if (!window.confirm('Restart the application? It will be temporarily unavailable.')) {
+            event.preventDefault();
+            return;
+        }
+        const button = document.querySelector('#reboot-button');
+        const status = document.querySelector('#reboot-status');
+        button.disabled = true;
+        button.textContent = 'Rebooting…';
+        status.textContent = 'Reboot requested. The application may be temporarily unavailable; please wait before reconnecting.';
+        status.hidden = false;
+    });
+</script>
+</body>
+</html>

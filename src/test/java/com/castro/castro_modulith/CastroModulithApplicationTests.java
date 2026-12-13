@@ -184,7 +184,6 @@ class CastroModulithApplicationTests {
         ApplicationModule settings = modules.getModuleByName("settings").orElseThrow();
         ApplicationModule users = modules.getModuleByName("users").orElseThrow();
 
-        assertTrue(modules.getModuleByName("system").isEmpty());
         assertTrue(settings.contains(SettingsController.class));
         assertTrue(settings.contains(EmailSettingsController.class));
         assertTrue(users.contains(UserManagementController.class));
