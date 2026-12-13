@@ -37,7 +37,6 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: {
             input: {
-                // global: resolve(staticRoot, 'js/global.js'),
                 global: resolve(modulesRoot, 'common/js/global.js'),
                 login: resolve(modulesRoot, 'auth/js/login.js'),
                 users: resolve(modulesRoot, 'users/js/users.js'),

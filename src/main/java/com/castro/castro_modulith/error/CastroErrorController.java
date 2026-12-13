@@ -60,7 +60,13 @@ class CastroErrorController implements ErrorController {
     @RequestMapping(value = "${spring.web.error.path:${error.path:/error}}", produces = MediaType.TEXT_HTML_VALUE)
     public String handleHtmlError(HttpServletRequest request, Model model) {
         int statusCode = resolveStatusCode(request);
-        Map<String, Object> attrs = errorAttributes.getErrorAttributes(new ServletWebRequest(request), ErrorAttributeOptions.defaults());
+        Map<String, Object> attrs = errorAttributes.getErrorAttributes(new ServletWebRequest(request),
+                ErrorAttributeOptions.of(
+                        ErrorAttributeOptions.Include.EXCEPTION,
+                        ErrorAttributeOptions.Include.MESSAGE,
+                        ErrorAttributeOptions.Include.STACK_TRACE
+                )
+        );
 
         model.addAllAttributes(attrs);
         model.addAttribute("status", statusCode);

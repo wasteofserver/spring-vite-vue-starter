@@ -15,4 +15,9 @@ class HelloController {
         return "hello/templates/hello_index";
     }
 
+    @GetMapping("/exception")
+    String exception() {
+        throw new ArithmeticException("could not calculate");
+    }
+
 }

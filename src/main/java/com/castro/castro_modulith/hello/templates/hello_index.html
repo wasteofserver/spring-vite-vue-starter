@@ -48,10 +48,16 @@
         <p id="greeting-message" aria-live="polite"></p>
 
         <form action="/sdasd" method="post">
-            <button type="submit">submit error page</button>
+            <button type="submit">broken form will return a 403 (forbidden)</button>
         </form>
 
-        <a href="/broken-link">broken link</a>
+        <p></p>
+
+        <a href="/broken-link">broken link will return a 404 (broken link)</a>
+
+        <p></p>
+
+        <a href="/exception">exception method will return an exception</a>
 
     </main>
 </div>

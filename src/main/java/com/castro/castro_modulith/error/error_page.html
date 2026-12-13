@@ -13,7 +13,18 @@
     <main class="flex-grow-1 p-4">
         <h1 class="title-spacer"><span class="eyebrow" th:text="${status}">4xx</span> - <span th:text="${headline}">Transmission Rejected</span></h1>
         <p class="alert theme-danger w-fit" th:text="${flavorMessage}">The page may not exist, or you may not have permission to access it.</p>
+
         <a class="btn btn-primary" th:href="@{/}">Return home</a>
+
+        <!-- Actual Exception Details (Hidden until clicked) -->
+        <details th:if="${exception != null or message != null}" class="mt-6" style="color: #666;">
+            <summary>Technical Details</summary>
+            <p class="mt-4"><strong>Status:</strong> <span th:text="${status}">500</span> (<span th:text="${error}">Error</span>)</p>
+            <p th:if="${exception}"><strong>Exception:</strong> <span th:text="${exception}">ExceptionClass</span></p>
+            <p th:if="${message}"><strong>Message:</strong> <span th:text="${message}">Error message</span></p>
+<!--            <pre th:if="${trace}" th:text="${trace}" style="background: #f4f4f4; padding: 10px; overflow-x: auto;"></pre>-->
+            <pre th:if="${trace}" th:text="${trace}" class="bg-1 fg-body p-3 rounded overflow-auto"></pre>
+        </details>
     </main>
 </div>
 <th:block th:replace="~{common/templates/footer_fragments :: footer}"></th:block>
