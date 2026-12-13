@@ -28,70 +28,157 @@
             <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
 
-        <div class="mb-3" style="margin-left: 378px;"
-             th:if="${!#strings.isEmpty(profile.avatarUrl) and !#strings.isEmpty(#strings.trim(profile.avatarUrl))}">
-            <img class="account-avatar" th:src="${profile.avatarUrl}" th:alt="|${profile.name} avatar|">
-        </div>
-
-        <div class="w-fit">
-            <h2 id="user-list-heading" class="h4 title-spacer" th:text="|${form.name} - Profile|">User - Profile</h2>
-
-            <form th:action="${formAction}" th:object="${form}" method="post">
-                <div class="row g-3 flex-nowrap align-items-center mb-3">
-                    <label class="col-form-label text-end form-input-wrapper-sm" for="name">Name</label>
-                    <div class="form-input-wrapper-md">
-                        <input class="form-control" id="name" type="text" th:field="*{name}" th:errorclass="is-invalid"
-                               th:aria-describedby="${#fields.hasErrors('name')} ? 'nameFeedback'" required>
-                        <div id="nameFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
-                             th:errors="*{name}"></div>
-                    </div>
-                </div>
-                <div class="row g-3 flex-nowrap align-items-center mb-3">
-                    <label class="col-form-label text-end form-input-wrapper-sm" for="username">Username</label>
-                    <div class="form-input-wrapper-md">
-                        <input class="form-control" id="username" type="text" th:field="*{username}"
-                               th:errorclass="is-invalid"
-                               th:aria-describedby="${#fields.hasErrors('username')} ? 'usernameFeedback'" required>
-                        <div id="usernameFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('username')}"
-                             th:errors="*{username}"></div>
-                    </div>
-                </div>
-                <div class="row g-3 flex-nowrap align-items-center mb-3">
-                    <label class="col-form-label text-end form-input-wrapper-sm" for="email">Email</label>
-                    <div class="form-input-wrapper-md">
-                        <input class="form-control" id="email" type="email" th:field="*{email}"
-                               th:errorclass="is-invalid"
-                               th:aria-describedby="${#fields.hasErrors('email')} ? 'emailFeedback'" required>
-                        <div id="emailFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
-                             th:errors="*{email}"></div>
-                    </div>
-                </div>
-                <div class="row g-3 flex-nowrap align-items-center mb-3">
-                    <label class="col-form-label text-end form-input-wrapper-sm" for="avatarUrl">Avatar URL</label>
-                    <div class="form-input-wrapper-md">
-                        <input class="form-control" id="avatarUrl" type="url" pattern="[hH][tT][tT][pP][sS]://.*"
-                               th:field="*{avatarUrl}" th:errorclass="is-invalid"
-                               th:aria-describedby="${#fields.hasErrors('avatarUrl')} ? 'avatarUrlHelp avatarUrlFeedback' : 'avatarUrlHelp'"
-                               placeholder="Optional HTTPS URL.">
-                        <div id="avatarUrlFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('avatarUrl')}"
-                             th:errors="*{avatarUrl}"></div>
-                    </div>
-                </div>
-                <div th:if="${#fields.hasGlobalErrors()}" class="row g-3 flex-nowrap mb-3">
-                    <div class="form-input-wrapper-sm"></div>
-                    <div class="form-input-wrapper-md">
-                        <div class="alert theme-danger" role="alert">
-                            <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+        <div class="d-flex flex-wrap gap-9 w-100">
+            <div class="w-fit flex-shrink-0">
+                <h2 class="h4 title-spacer text-nowrap w-100" th:text="|${form.name} - Profile|">User - Profile</h2>
+                <form th:action="${formAction}" th:object="${form}" method="post">
+                    <!-- name -->
+                    <div class="d-flex align-items-center gap-2 w-fit mb-3">
+                        <label class="form-label mb-0 text-nowrap text-end" style="flex: 0 0 7rem;"
+                               for="name">Name</label>
+                        <div class="form-input-wrapper-md">
+                            <input class="form-control w-auto min-w-0" style="max-width: 18rem;"
+                                   id="name" type="text" th:field="*{name}"
+                                   th:errorclass="is-invalid"
+                                   th:aria-describedby="${#fields.hasErrors('name')} ? 'nameFeedback'" required>
+                            <div id="nameFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                                 th:errors="*{name}"></div>
                         </div>
                     </div>
-                </div>
-                <div class="row g-3 flex-nowrap align-items-center mb-3">
-                    <div class="form-input-wrapper-sm"></div>
-                    <div class="text-end form-input-wrapper-md">
-                        <button class="btn-solid theme-primary" type="submit">Save profile</button>
+
+                    <!-- username -->
+                    <div class="d-flex align-items-center gap-2 w-fit mb-3">
+                        <label class="form-label mb-0 text-nowrap text-end" style="flex: 0 0 7rem;" for="username">Username</label>
+                        <div class="form-input-wrapper-md">
+                            <input class="form-control w-auto min-w-0" style="max-width: 18rem;"
+                                   id="username" type="text" th:field="*{username}"
+                                   th:errorclass="is-invalid"
+                                   th:aria-describedby="${#fields.hasErrors('username')} ? 'usernameFeedback'" required>
+                            <div id="usernameFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('username')}"
+                                 th:errors="*{username}"></div>
+                        </div>
                     </div>
-                </div>
-            </form>
+
+                    <!-- email -->
+                    <div class="d-flex align-items-center gap-2 w-fit mb-3">
+                        <label class="form-label mb-0 text-nowrap text-end" style="flex: 0 0 7rem;"
+                               for="email">Email</label>
+                        <div class="form-input-wrapper-md">
+                            <input class="form-control w-auto min-w-0" style="max-width: 18rem;"
+                                   id="email" type="email" th:field="*{email}"
+                                   th:errorclass="is-invalid"
+                                   th:aria-describedby="${#fields.hasErrors('email')} ? 'emailFeedback'" required>
+                            <div id="emailFeedback" class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                                 th:errors="*{email}"></div>
+                        </div>
+                    </div>
+
+                    <!-- avatar URL -->
+                    <div class="d-flex align-items-center gap-2 w-fit mb-3">
+                        <label class="form-label mb-0 text-nowrap text-end d-inline-flex justify-content-end align-items-center"
+                               style="flex: 0 0 7rem;" for="avatarUrl">
+                            Avatar URL
+                            <span
+                                    th:if="${!#strings.isEmpty(profile.avatarUrl) and !#strings.isEmpty(#strings.trim(profile.avatarUrl))}">
+                                <img style="margin: 0 0 0 6px" width="26px" height="26px" th:src="${profile.avatarUrl}"
+                                     th:alt="|${profile.name} avatar|">
+                            </span>
+                        </label>
+                        <div class="form-input-wrapper-md">
+                            <input class="form-control w-auto min-w-0" style="max-width: 18rem;"
+                                   id="avatarUrl" type="url" pattern="[hH][tT][tT][pP][sS]://.*"
+                                   th:field="*{avatarUrl}" th:errorclass="is-invalid"
+                                   th:aria-describedby="${#fields.hasErrors('avatarUrl')} ? 'avatarUrlHelp avatarUrlFeedback' : 'avatarUrlHelp'"
+                                   placeholder="Optional HTTPS URL.">
+                            <div id="avatarUrlFeedback" class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('avatarUrl')}"
+                                 th:errors="*{avatarUrl}"></div>
+                        </div>
+                    </div>
+
+                    <!-- show global errors -->
+                    <div th:if="${#fields.hasGlobalErrors()}" class="d-flex align-items-center gap-2 w-fit mb-3">
+                        <div class="form-label mb-0 text-nowrap text-end" style="flex: 0 0 7rem;"></div>
+                        <div class="form-input-wrapper-md">
+                            <div class="alert theme-danger" role="alert">
+                                <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- save profile button -->
+                    <div class="row g-3 flex-nowrap align-items-center mb-3">
+                        <div class="form-input-wrapper-sm"></div>
+                        <div class="text-end form-input-wrapper-md">
+                            <button class="btn-solid theme-primary" type="submit">Save profile</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="w-fit flex-shrink-0">
+                <h2 class="h4 title-spacer text-nowrap w-100">Change Password</h2>
+                <form th:action="@{/profile/password}" th:object="${passwordForm}" method="post">
+
+                    <!-- current password -->
+                    <div class="d-flex align-items-center gap-2 w-fit mb-3">
+                        <label class="form-label mb-0 text-nowrap text-end" style="flex: 0 0 11rem;"
+                               for="currentPassword">Current
+                            password</label>
+                        <div class="form-input-wrapper-md">
+                            <input class="form-control w-auto min-w-0" style="max-width: 18rem;"
+                                   id="currentPassword" name="currentPassword" type="password"
+                                   minlength="2" maxlength="100" th:errorclass="is-invalid"
+                                   th:aria-describedby="${#fields.hasErrors('currentPassword')} ? 'currentPasswordFeedback'"
+                                   required>
+                            <div id="currentPasswordFeedback" class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('currentPassword')}"
+                                 th:errors="*{currentPassword}"></div>
+                        </div>
+                    </div>
+
+                    <!-- new password -->
+                    <div class="d-flex align-items-center gap-2 w-fit mb-3">
+                        <label class="form-label mb-0 text-nowrap text-end" style="flex: 0 0 11rem;" for="newPassword">New
+                            password</label>
+                        <div class="form-input-wrapper-md">
+                            <input class="form-control w-auto min-w-0" style="max-width: 18rem;"
+                                   id="newPassword" name="newPassword" type="password"
+                                   autocomplete="new-password" minlength="2" maxlength="100" th:errorclass="is-invalid"
+                                   th:aria-describedby="${#fields.hasErrors('newPassword')} ? 'newPasswordFeedback'"
+                                   required>
+                            <div id="newPasswordFeedback" class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('newPassword')}"
+                                 th:errors="*{newPassword}"></div>
+                        </div>
+                    </div>
+
+                    <!-- confirm new password -->
+                    <div class="d-flex align-items-center gap-2 w-fit mb-3">
+                        <label class="form-label mb-0 text-nowrap text-end" style="flex: 0 0 11rem;"
+                               for="confirmPassword">Confirm new
+                            password</label>
+                        <div class="form-input-wrapper-md">
+                            <input class="form-control w-auto min-w-0" style="max-width: 18rem;"
+                                   id="confirmPassword" name="confirmPassword" type="password"
+                                   autocomplete="new-password" th:errorclass="is-invalid"
+                                   th:aria-describedby="${#fields.hasErrors('confirmPassword')} ? 'confirmPasswordFeedback'"
+                                   required>
+                            <div id="confirmPasswordFeedback" class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('confirmPassword')}"
+                                 th:errors="*{confirmPassword}"></div>
+                        </div>
+                    </div>
+
+                    <!-- change password button -->
+                    <div class="row g-3 flex-nowrap align-items-center mb-3">
+                        <div class="form-input-wrapper-sm"></div>
+                        <div class="text-end form-input-wrapper-md">
+                            <button class="btn-solid theme-primary" type="submit">Change password</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
 
     </main>

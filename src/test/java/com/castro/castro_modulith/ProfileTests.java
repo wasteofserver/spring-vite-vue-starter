@@ -60,6 +60,7 @@ class ProfileTests {
         mockMvc.perform(get("/settings/users/{id}", id).with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("trader@example.com")))
+                .andExpect(content().string(not(containsString("Change password"))))
                 .andExpect(content().string(not(containsString("Send test email"))));
         mockMvc.perform(get("/settings/users/{id}", id).with(user("trader").roles("USER")))
                 .andExpect(status().isForbidden());
@@ -80,6 +81,50 @@ class ProfileTests {
         mockMvc.perform(get("/profile").with(user("renamed").roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("https://example.com/avatar.png")));
+    }
+
+    @Test
+    void changesOwnPasswordAndUsesItForLogin() throws Exception {
+        mockMvc.perform(get("/profile").with(user("trader").roles("USER")))
+                .andExpect(content().string(containsString("Change password")));
+        mockMvc.perform(post("/profile/password").with(user("trader").roles("USER")).with(csrf())
+                        .param("currentPassword", "password").param("newPassword", "new-password")
+                        .param("confirmPassword", "new-password").param("username", "admin"))
+                .andExpect(redirectedUrl("/profile"))
+                .andExpect(flash().attribute("successMessage", "Password updated successfully."));
+        String hash = users.findByUsername("trader").orElseThrow().getPasswordHash();
+        assertTrue(passwords.matches("new-password", hash));
+        assertNotEquals("new-password", hash);
+        assertTrue(passwords.matches("password", users.findByUsername("admin").orElseThrow().getPasswordHash()));
+        mockMvc.perform(post("/login").with(csrf()).param("username", "trader").param("password", "password"))
+                .andExpect(redirectedUrl("/login?error"));
+        mockMvc.perform(post("/login").with(csrf()).param("username", "trader").param("password", "new-password"))
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    void rejectsInvalidPasswordChangesAndDoesNotEchoSecrets() throws Exception {
+        mockMvc.perform(post("/profile/password").with(user("trader").roles("USER")).with(csrf())
+                        .param("currentPassword", "wrong-secret").param("newPassword", "new-secret")
+                        .param("confirmPassword", "new-secret"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("passwordForm", "currentPassword"))
+                .andExpect(content().string(not(containsString("wrong-secret"))))
+                .andExpect(content().string(not(containsString("new-secret"))));
+        mockMvc.perform(post("/profile/password").with(user("trader").roles("USER")).with(csrf())
+                        .param("currentPassword", "password").param("newPassword", "new-password")
+                        .param("confirmPassword", "different"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("passwordForm", "confirmPassword"));
+        mockMvc.perform(post("/profile/password").with(user("trader").roles("USER")).with(csrf())
+                        .param("currentPassword", "password").param("newPassword", "x").param("confirmPassword", "x"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("passwordForm", "newPassword"));
+        mockMvc.perform(post("/profile/password").with(user("trader").roles("USER")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/profile/password").with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertTrue(passwords.matches("password", users.findByUsername("trader").orElseThrow().getPasswordHash()));
     }
 
     @Test

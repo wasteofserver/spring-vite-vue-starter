@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Objects;
+
 @Controller
 public class ProfileController {
     private final UserAdministrationService users;
@@ -45,6 +47,23 @@ public class ProfileController {
                             Authentication authentication, Model model, RedirectAttributes redirect,
                             HttpServletRequest request, HttpServletResponse response) {
         return update(findOwn(authentication), true, form, errors, authentication, model, redirect, request, response);
+    }
+
+    @PostMapping("/profile/password")
+    public String updatePassword(@Valid @ModelAttribute("passwordForm") PasswordChangeForm form, BindingResult errors,
+                                 Authentication authentication, Model model, RedirectAttributes redirect) {
+        Profile profile = findOwn(authentication);
+        if (!Objects.equals(form.getNewPassword(), form.getConfirmPassword())) {
+            errors.rejectValue("confirmPassword", "password.mismatch", "Passwords do not match.");
+        }
+        if (!errors.hasErrors()) {
+            if (users.changePassword(authentication.getName(), form.getCurrentPassword(), form.getNewPassword())) {
+                redirect.addFlashAttribute("successMessage", "Password updated successfully.");
+                return "redirect:/profile";
+            }
+            errors.rejectValue("currentPassword", "password.incorrect", "Current password is incorrect.");
+        }
+        return show(profile, true, model);
     }
 
     @PostMapping("/settings/users/{userId}")
@@ -94,6 +113,10 @@ public class ProfileController {
 
     private String render(Profile profile, boolean own, Model model) {
         model.addAttribute("profile", profile);
+        model.addAttribute("ownProfile", own);
+        if (!model.containsAttribute("passwordForm")) {
+            model.addAttribute("passwordForm", new PasswordChangeForm());
+        }
         model.addAttribute("formAction", own ? "/profile" : "/settings/users/" + profile.id());
         model.addAttribute("crumbs", own ? new Crumb[] {new Crumb("Profile", "/profile")}
                 : new Crumb[] {new Crumb("Settings", "/settings"), new Crumb("Users", "/settings/users"),

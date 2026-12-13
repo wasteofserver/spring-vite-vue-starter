@@ -74,6 +74,25 @@ public class UserAdministrationService {
     }
 
     @Transactional
+    public boolean changePassword(String username, String currentPassword, String newPassword) {
+        CastroUser user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserAdministrationException("That user could not be found."));
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            return false;
+        }
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.saveAndFlush(user);
+        String currentSessionId = currentSessionIdFor(username);
+        if (currentSessionId == null) {
+            jdbcTemplate.update("DELETE FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?", username);
+        } else {
+            jdbcTemplate.update("DELETE FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ? AND SESSION_ID <> ?",
+                    username, currentSessionId);
+        }
+        return true;
+    }
+
+    @Transactional
     public Profile updateProfile(Long id, String username, String email, String name, String avatarUrl) {
         CastroUser user = userRepository.findById(id)
                 .orElseThrow(() -> new UserAdministrationException("That user could not be found."));

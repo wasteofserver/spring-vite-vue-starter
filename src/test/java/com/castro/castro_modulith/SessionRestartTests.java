@@ -157,6 +157,38 @@ class SessionRestartTests {
         }
     }
 
+    @Test
+    void changingPasswordPreservesCurrentSessionAndRevokesOtherSessions() throws Exception {
+        String database = directory.resolve("password-sessions.db").toString();
+        HttpClient current = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+        HttpClient other = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+        HttpClient anotherUser = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+
+        try (ConfigurableApplicationContext context = start(database)) {
+            PasswordEncoder passwords = context.getBean(PasswordEncoder.class);
+            context.getBean(UserRepository.class).save(createUser("trader", "trader@example.com", "USER", passwords));
+            context.getBean(UserRepository.class).save(createUser("other", "other@example.com", "USER", passwords));
+            String base = baseUrl(context);
+            login(current, base, "trader", "password");
+            login(other, base, "trader", "password");
+            login(anotherUser, base, "other", "password");
+            String token = csrfToken(getPage(current, base, "/profile"));
+            HttpResponse<String> response = current.send(HttpRequest.newBuilder(URI.create(base + "/profile/password"))
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString("currentPassword=password&newPassword=new-password"
+                            + "&confirmPassword=new-password&_csrf=" + encode(token)))
+                    .build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(302, response.statusCode());
+            assertEquals("/profile", response.headers().firstValue("Location").orElseThrow());
+            assertTrue(getPage(current, base, "/profile").contains("Password updated successfully."));
+            assertEquals(302, getPageResponse(other, base, "/profile").statusCode());
+            assertEquals(200, getPageResponse(anotherUser, base, "/profile").statusCode());
+            JdbcTemplate jdbc = context.getBean(JdbcTemplate.class);
+            assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM SPRING_SESSION WHERE PRINCIPAL_NAME = ?",
+                    Integer.class, "trader"));
+        }
+    }
+
     private void assertAccountNavigation(String page) throws NoSuchAlgorithmException {
         assertTrue(page.contains("restart-user"), page);
         assertTrue(page.contains("https://www.gravatar.com/avatar/" + sha256("restart@example.com") + "?d=identicon&amp;s=30"), page);
