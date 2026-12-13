@@ -2,6 +2,7 @@ package com.castro.castro_modulith.system;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -9,6 +10,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ClassUtils;
 
+import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @Service
@@ -19,12 +21,19 @@ public class SystemRestartService {
     private final ApplicationArguments arguments;
     private final AtomicBoolean restarting = new AtomicBoolean();
 
+    @Value("${spring.profiles.active:}")
+    private String activeProfiles;
+
     public SystemRestartService(ConfigurableApplicationContext context, ApplicationArguments arguments) {
         this.context = context;
         this.arguments = arguments;
     }
 
     public boolean restart() {
+        if(Arrays.asList(activeProfiles.split(",")).contains("dev")) {
+            return true;
+        }
+
         if (!restarting.compareAndSet(false, true)) {
             return false;
         }

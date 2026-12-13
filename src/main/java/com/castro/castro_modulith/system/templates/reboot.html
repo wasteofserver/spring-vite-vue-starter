@@ -16,6 +16,24 @@
         <h1>Reboot Application</h1>
         <p class="text-body-secondary">View application information and restart the application.</p>
 
+        <div id="reboot-success" class="alert theme-success mb-6 w-fit" role="status" hidden>
+            <p>Castro Home One reboot completed successfully!</p>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <section class="card border-warning shadow-sm mb-6" aria-labelledby="reboot-heading">
+            <div class="card-body">
+                <h2 class="h5" id="reboot-heading">Restart Application</h2>
+                <p>Castro Home One will be temporarily unavailable while it restarts.</p>
+                <form id="reboot-form" th:action="@{/system/reboot}" method="post">
+                    <button class="btn btn-warning" type="submit" id="reboot-button">Reboot application</button>
+                </form>
+                <p class="alert alert-info mt-3 mb-0" id="reboot-status" role="status" aria-live="polite" hidden></p>
+            </div>
+        </section>
+
+<!--        <div id="reboot-success" class="alert alert-success" role="status" hidden>Application reboot completed successfully.</div>-->
+
         <section class="card shadow-sm mb-4" aria-labelledby="system-information-heading">
             <div class="card-body">
                 <h2 class="h5" id="system-information-heading">System information</h2>
@@ -37,21 +55,11 @@
                     <dt class="col-sm-4">Spring Boot version</dt>
                     <dd class="col-sm-8" th:text="${info.springBootVersion}">Unknown</dd>
                     <dt class="col-sm-4">Started at</dt>
-                    <dd class="col-sm-8" th:text="${info.startedAt}">Unknown</dd>
+                    <dd class="col-sm-8" id="started-at" th:attr="data-started-at=${info.startedAt}" th:text="${info.startedAt}">Unknown</dd>
                 </dl>
             </div>
         </section>
 
-        <section class="card border-warning shadow-sm" aria-labelledby="reboot-heading">
-            <div class="card-body">
-                <h2 class="h5" id="reboot-heading">Restart Application</h2>
-                <p>Castro Home One will be temporarily unavailable while it restarts.</p>
-                <form id="reboot-form" th:action="@{/system/reboot}" method="post">
-                    <button class="btn btn-warning" type="submit" id="reboot-button">Reboot application</button>
-                </form>
-                <p class="mt-3 mb-0" id="reboot-status" role="status" aria-live="polite" hidden></p>
-            </div>
-        </section>
     </main>
 </div>
 
@@ -85,17 +93,65 @@
         element.textContent = `${new Intl.NumberFormat(undefined, {maximumFractionDigits: unit ? 2 : 0}).format(bytes)} ${units[unit]}`;
     });
 
-    document.querySelector('#reboot-form').addEventListener('submit', event => {
+    const pageUrl = new URL(window.location.href);
+    if (pageUrl.searchParams.get('rebooted') === '1') {
+        document.querySelector('#reboot-success').hidden = false;
+        pageUrl.searchParams.delete('rebooted');
+        window.history.replaceState(null, '', pageUrl);
+    }
+
+    document.querySelector('#reboot-form').addEventListener('submit', async event => {
+        event.preventDefault();
         if (!window.confirm('Restart the application? It will be temporarily unavailable.')) {
-            event.preventDefault();
             return;
         }
+        const form = event.currentTarget;
         const button = document.querySelector('#reboot-button');
         const status = document.querySelector('#reboot-status');
+        const originalStart = document.querySelector('#started-at').dataset.startedAt;
         button.disabled = true;
         button.textContent = 'Rebooting…';
-        status.textContent = 'Reboot requested. The application may be temporarily unavailable; please wait before reconnecting.';
+        status.className = 'alert alert-info mt-3 mb-0';
+        status.textContent = 'Reboot in progress. This page will refresh when the application is ready.';
         status.hidden = false;
+        document.querySelector('#reboot-success').hidden = true;
+
+        try {
+            const response = await fetch(form.action, {method: 'POST', body: new FormData(form), cache: 'no-store'});
+            if (response.redirected || (!response.ok && response.status !== 409)) {
+                throw new Error('request rejected');
+            }
+        } catch (error) {
+            // A restart can interrupt the response; continue checking for the new instance.
+            if (error.message === 'request rejected') {
+                status.className = 'alert alert-danger mt-3 mb-0';
+                status.textContent = 'Reboot request failed. Please try again.';
+                button.disabled = false;
+                button.textContent = 'Reboot application';
+                return;
+            }
+        }
+
+        const checkRestart = async () => {
+            try {
+                const response = await fetch(form.action, {cache: 'no-store'});
+                if (response.ok && !response.redirected) {
+                    const html = await response.text();
+                    const page = new DOMParser().parseFromString(html, 'text/html');
+                    const newStart = page.querySelector('#started-at')?.dataset.startedAt;
+                    if (originalStart && newStart && newStart !== originalStart) {
+                        const url = new URL(window.location.href);
+                        url.searchParams.set('rebooted', '1');
+                        window.location.replace(url);
+                        return;
+                    }
+                }
+            } catch (error) {
+                // The application is expected to be unavailable during restart.
+            }
+            window.setTimeout(checkRestart, 2000);
+        };
+        window.setTimeout(checkRestart, 2000);
     });
 </script>
 </body>
