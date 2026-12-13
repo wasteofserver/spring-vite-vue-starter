@@ -1,7 +1,6 @@
-package com.castro.castro_modulith.system;
+package com.castro.castro_modulith.users;
 
 import com.castro.castro_modulith.common.Crumb;
-import com.castro.castro_modulith.users.UserAdministrationService;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -13,22 +12,16 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-@RequestMapping("/settings")
-public class SystemPreferencesController {
+@RequestMapping("/settings/users")
+public class UserManagementController {
 
     private final UserAdministrationService userAdministrationService;
 
-    public SystemPreferencesController(UserAdministrationService userAdministrationService) {
+    public UserManagementController(UserAdministrationService userAdministrationService) {
         this.userAdministrationService = userAdministrationService;
     }
 
     @GetMapping
-    public String settings(Model model) {
-        model.addAttribute("crumbs", new Crumb[] {new Crumb("Settings", "/settings")});
-        return "system/templates/settings_index";
-    }
-
-    @GetMapping("/users")
     public String users(@ModelAttribute("form") UserCreationForm form, Model model) {
         return renderUsersPage(form, model);
     }
@@ -41,10 +34,10 @@ public class SystemPreferencesController {
         model.addAttribute("crumbs", crumbs);
         form.clearPassword();
         model.addAttribute("users", userAdministrationService.listUsers());
-        return "system/templates/system_preferences_users";
+        return "users/templates/system_preferences_users";
     }
 
-    @PostMapping("/users")
+    @PostMapping
     public String createUser(@Valid @ModelAttribute("form") UserCreationForm form,
                              BindingResult bindingResult,
                              Model model,
@@ -68,7 +61,7 @@ public class SystemPreferencesController {
         return "redirect:/settings/users";
     }
 
-    @PostMapping("/users/{userId}/disable")
+    @PostMapping("/{userId}/disable")
     public String disableUser(@PathVariable Long userId, @AuthenticationPrincipal UserDetails currentUser,
                               RedirectAttributes redirectAttributes) {
         try {
@@ -80,7 +73,7 @@ public class SystemPreferencesController {
         return "redirect:/settings/users";
     }
 
-    @PostMapping("/users/{userId}/enable")
+    @PostMapping("/{userId}/enable")
     public String enableUser(@PathVariable Long userId, @AuthenticationPrincipal UserDetails currentUser,
                               RedirectAttributes redirectAttributes) {
         try {

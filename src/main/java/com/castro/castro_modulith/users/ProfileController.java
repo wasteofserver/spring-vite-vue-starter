@@ -1,4 +1,4 @@
-package com.castro.castro_modulith.system;
+package com.castro.castro_modulith.users;
 
 import com.castro.castro_modulith.common.Crumb;
 import com.castro.castro_modulith.users.UserAdministrationService;
@@ -121,7 +121,7 @@ public class ProfileController {
         model.addAttribute("crumbs", own ? new Crumb[] {new Crumb("Profile", "/profile")}
                 : new Crumb[] {new Crumb("Settings", "/settings"), new Crumb("Users", "/settings/users"),
                 new Crumb(profile.username(), null)});
-        return "system/templates/user_profile";
+        return "users/templates/user_profile";
     }
 
     private Profile findOwn(Authentication authentication) {

@@ -11,19 +11,19 @@
     <!-- CSS - dev (not needed as file is also imported by js, but adding this here prevents initial jump -->
     <link rel="stylesheet"
           th:if="${viteDevServerUrl != ''}"
-          th:href="${viteDevServerUrl + '/auth/css/system_preferences.css'}">
+          th:href="${viteDevServerUrl + '/users/css/users.css'}">
 
     <!-- CSS - production files -->
     <link rel="stylesheet"
           th:if="${viteDevServerUrl == ''}"
-          th:each="href : ${vite.css('auth/js/system_preferences.js')}"
+          th:each="href : ${vite.css('users/js/users.js')}"
           th:href="${href}">
 
     <!-- JavaScript - production and local files -->
     <script th:if="${viteDevServerUrl != ''}" type="module"
-            th:src="${viteDevServerUrl + '/auth/js/system_preferences.js'}"></script>
+            th:src="${viteDevServerUrl + '/users/js/users.js'}"></script>
     <script th:if="${viteDevServerUrl == ''}" type="module"
-            th:src="${vite.script('auth/js/system_preferences.js')}"></script>
+            th:src="${vite.script('users/js/users.js')}"></script>
 </head>
 
 <body class="d-flex flex-column min-vh-100">

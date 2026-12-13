@@ -16,7 +16,8 @@
 
         <header class="mb-6">
             <h1>Profile</h1>
-            <p class="text-muted mb-0">Check and update your details.</p>
+            <p th:if="${ownProfile}" class="text-muted mb-0">Check and update your details.</p>
+            <p th:if="${!ownProfile}" class="text-muted mb-0">Check and update <span class="">[[${form.name}]]'s</span> details.</p>
         </header>
 
         <div class="alert theme-success w-fit mb-6" role="status" th:if="${successMessage}">

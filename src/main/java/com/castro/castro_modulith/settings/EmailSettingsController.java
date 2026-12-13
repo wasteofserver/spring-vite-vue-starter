@@ -1,4 +1,4 @@
-package com.castro.castro_modulith.system;
+package com.castro.castro_modulith.settings;
 
 import com.castro.castro_modulith.common.Crumb;
 import com.castro.castro_modulith.users.UserAdministrationService;
@@ -38,7 +38,7 @@ public class EmailSettingsController {
         model.addAttribute("smtpSsl", setting("spring.mail.ssl.enabled"));
         model.addAttribute("smtpAuth", setting("spring.mail.properties.mail.smtp.auth"));
         model.addAttribute("smtpStarttls", setting("spring.mail.properties.mail.smtp.starttls.enable"));
-        return "system/templates/system_preferences_email";
+        return "settings/templates/system_preferences_email";
     }
 
     @PostMapping("/test")

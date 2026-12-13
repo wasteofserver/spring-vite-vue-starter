@@ -1,4 +1,4 @@
-package com.castro.castro_modulith.system;
+package com.castro.castro_modulith.settings;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;

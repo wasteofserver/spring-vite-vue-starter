@@ -68,5 +68,11 @@ class ViteDevelopmentAssetsTests {
                 .andExpect(content().string(containsString("http://127.0.0.1:5173/common/js/global.js")))
                 .andExpect(content().string(containsString("http://127.0.0.1:5173/monitor/frontend/monitor.js")));
 
+        mockMvc.perform(get("/settings/users").with(user("test-user").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("users/templates/system_preferences_users"))
+                .andExpect(content().string(containsString("http://127.0.0.1:5173/users/css/users.css")))
+                .andExpect(content().string(containsString("http://127.0.0.1:5173/users/js/users.js")));
+
     }
 }

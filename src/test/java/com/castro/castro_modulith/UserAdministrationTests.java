@@ -47,7 +47,7 @@ class UserAdministrationTests {
     void rendersTheSettingsOptionsForAdministrators() throws Exception {
         mockMvc.perform(get("/settings").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("system/templates/settings_index"))
+                .andExpect(view().name("settings/templates/settings_index"))
                 .andExpect(content().string(containsString("<h1>Settings</h1>")))
                 .andExpect(content().string(containsString("href=\"/settings/users\"")))
                 .andExpect(content().string(not(containsString("admin@example.com"))));
@@ -57,7 +57,7 @@ class UserAdministrationTests {
     void rendersTheUsersPageForAdministrators() throws Exception {
         mockMvc.perform(get("/settings/users").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("system/templates/system_preferences_users"))
+                .andExpect(view().name("users/templates/system_preferences_users"))
                 .andExpect(content().string(containsString("href=\"/settings\"")))
                 .andExpect(content().string(containsString("Users")))
                 .andExpect(content().string(containsString("action=\"/settings/users\"")))
@@ -120,7 +120,7 @@ class UserAdministrationTests {
                         .param("password", "strong-password")
                         .param("role", "USER"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("system/templates/system_preferences_users"))
+                .andExpect(view().name("users/templates/system_preferences_users"))
                 .andExpect(content().string(containsString("href=\"/settings\"")))
                 .andExpect(content().string(containsString("admin@example.com")))
                 .andExpect(content().string(not(containsString("strong-password"))));

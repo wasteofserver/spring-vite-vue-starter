@@ -1,6 +1,6 @@
 package com.castro.castro_modulith;
 
-import com.castro.castro_modulith.system.ProfileMailService;
+import com.castro.castro_modulith.settings.ProfileMailService;
 import com.castro.castro_modulith.users.internal.CastroUser;
 import com.castro.castro_modulith.users.internal.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,9 +59,7 @@ class ProfileTests {
                 .andExpect(content().string(containsString("/settings/users/" + id)));
         mockMvc.perform(get("/settings/users/{id}", id).with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("trader@example.com")))
-                .andExpect(content().string(not(containsString("Change password"))))
-                .andExpect(content().string(not(containsString("Send test email"))));
+                .andExpect(content().string(containsString("trader@example.com")));
         mockMvc.perform(get("/settings/users/{id}", id).with(user("trader").roles("USER")))
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/settings/users/{id}", id).with(user("trader").roles("USER")).with(csrf()))

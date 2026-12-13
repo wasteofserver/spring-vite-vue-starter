@@ -1,7 +1,10 @@
 package com.castro.castro_modulith;
 
-import com.castro.castro_modulith.system.SystemPreferencesController;
-import com.castro.castro_modulith.system.UserCreationForm;
+import com.castro.castro_modulith.settings.EmailSettingsController;
+import com.castro.castro_modulith.settings.SettingsController;
+import com.castro.castro_modulith.users.ProfileController;
+import com.castro.castro_modulith.users.UserCreationForm;
+import com.castro.castro_modulith.users.UserManagementController;
 import com.castro.castro_modulith.users.UserAdministrationService;
 import com.castro.castro_modulith.users.internal.CastroUser;
 import com.castro.castro_modulith.users.internal.UserRepository;
@@ -136,6 +139,17 @@ class CastroModulithApplicationTests {
     }
 
     @Test
+    void rendersUsersPageAndServesBuiltFrontendAssets() throws Exception {
+        MvcResult result = mockMvc.perform(get("/settings/users").with(user("test-user").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("users/templates/system_preferences_users"))
+                .andExpect(content().string(matchesPattern("(?s).*?/vite/assets/users-[^\"']+\\.js.*")))
+                .andReturn();
+
+        assertAllStaticResourcesAreServed(result.getResponse().getContentAsString());
+    }
+
+    @Test
     void redirectsAnonymousUsersToLogin() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isFound())
@@ -165,12 +179,17 @@ class CastroModulithApplicationTests {
     }
 
     @Test
-    void systemModuleOwnsSystemPreferencesWebComponents() {
-        ApplicationModule system = ApplicationModules.of(CastroModulithApplication.class)
-                .getModuleByName("system").orElseThrow();
+    void settingsAndUsersModulesOwnTheirWebComponents() {
+        ApplicationModules modules = ApplicationModules.of(CastroModulithApplication.class);
+        ApplicationModule settings = modules.getModuleByName("settings").orElseThrow();
+        ApplicationModule users = modules.getModuleByName("users").orElseThrow();
 
-        assertTrue(system.contains(SystemPreferencesController.class));
-        assertTrue(system.contains(UserCreationForm.class));
+        assertTrue(modules.getModuleByName("system").isEmpty());
+        assertTrue(settings.contains(SettingsController.class));
+        assertTrue(settings.contains(EmailSettingsController.class));
+        assertTrue(users.contains(UserManagementController.class));
+        assertTrue(users.contains(ProfileController.class));
+        assertTrue(users.contains(UserCreationForm.class));
     }
 
     @Test
