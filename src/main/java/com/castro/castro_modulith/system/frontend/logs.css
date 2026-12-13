@@ -1,0 +1,15 @@
+.logs-main {
+    min-width: 0;
+}
+
+.logs-content {
+    max-height: 65vh;
+    min-height: 12rem;
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    white-space: pre;
+}

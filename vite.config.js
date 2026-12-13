@@ -41,7 +41,8 @@ export default defineConfig({
                 login: resolve(modulesRoot, 'auth/js/login.js'),
                 users: resolve(modulesRoot, 'users/js/users.js'),
                 hello: resolve(modulesRoot, 'hello/frontend/hello.js'),
-                monitor: resolve(modulesRoot, 'monitor/frontend/monitor.js')
+                monitor: resolve(modulesRoot, 'monitor/frontend/monitor.js'),
+                logs: resolve(modulesRoot, 'system/frontend/logs.js')
             },
             output: {
                 entryFileNames: 'assets/[name]-[hash].js',

@@ -50,6 +50,7 @@ class UserAdministrationTests {
                 .andExpect(view().name("settings/templates/settings_index"))
                 .andExpect(content().string(containsString("<h1>Settings</h1>")))
                 .andExpect(content().string(containsString("href=\"/settings/users\"")))
+                .andExpect(content().string(containsString("href=\"/system/logs\"")))
                 .andExpect(content().string(not(containsString("admin@example.com"))));
     }
 
@@ -75,6 +76,19 @@ class UserAdministrationTests {
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/settings/users/1/disable").with(user("trader").roles("USER")).with(csrf()))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void restrictsSystemLogsToAdministrators() throws Exception {
+        for (String path : new String[]{"/system/logs", "/system/logs/content"}) {
+            mockMvc.perform(get(path)).andExpect(status().is3xxRedirection());
+            mockMvc.perform(get(path).with(user("trader").roles("USER")))
+                    .andExpect(status().isForbidden());
+        }
+        mockMvc.perform(get("/system/logs").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/system/logs/content").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk());
     }
 
     @Test

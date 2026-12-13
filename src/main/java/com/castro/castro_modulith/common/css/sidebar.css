@@ -1,6 +1,7 @@
 .app-sidebar {
+    width: fit-content; /* or max-content if nav labels shouldn't wrap */
+    flex-shrink: 0;    /* keeps a flex sidebar from squishing */
     padding: 0.5rem;
-    min-width: 0;
     border-right: 1px solid var(--color-surface-muted);
     transition: flex-basis 0.2s ease, padding 0.2s ease;
     margin-right: 0.5rem;
@@ -8,8 +9,9 @@
 
 .app-sidebar[data-collapsed="true"],
 html[data-sidebar-collapsed="true"] .app-sidebar {
+    width: fit-content; /* or max-content if nav labels shouldn't wrap */
+    flex-shrink: 0;    /* keeps a flex sidebar from squishing */
     flex-basis: 4.5rem;
-    min-width: 66px;
 }
 
 .app-sidebar__toggle {

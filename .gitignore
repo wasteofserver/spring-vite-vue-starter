@@ -25,6 +25,7 @@ npm-debug.log*
 bun.exe
 
 .env
+logs/*
 
 # sqlite
 *.db

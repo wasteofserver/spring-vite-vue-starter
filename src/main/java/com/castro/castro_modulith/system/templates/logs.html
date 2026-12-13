@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--/* @thymesVar id="vite" type="com.castro.castro_modulith.config.ViteManifest" */-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Application Logs - Castro Home One</title>
+
+    <th:block th:replace="~{common/templates/header_fragments :: globalAssets}"></th:block>
+
+    <link rel="stylesheet" th:if="${viteDevServerUrl != ''}"
+          th:href="${viteDevServerUrl + '/system/frontend/logs.css'}">
+    <link rel="stylesheet" th:if="${viteDevServerUrl == ''}"
+          th:each="href : ${vite.css('system/frontend/logs.js')}" th:href="${href}">
+    <script th:if="${viteDevServerUrl != ''}" type="module"
+            th:src="${viteDevServerUrl + '/system/frontend/logs.js'}"></script>
+    <script th:if="${viteDevServerUrl == ''}" type="module"
+            th:src="${vite.script('system/frontend/logs.js')}"></script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<th:block th:replace="~{common/templates/header_fragments :: topNavbar}"></th:block>
+
+<div class="d-flex flex-grow-1">
+    <th:block th:replace="~{common/templates/navigation_sidebar :: navigation_sidebar('settings')}"></th:block>
+    <main class="flex-grow-1 p-4 pt-2 logs-main">
+        <th:block th:replace="~{common/templates/breadcrumbs :: breadcrumb(${crumbs})}"></th:block>
+        <h1>Application Logs</h1>
+        <p class="text-body-secondary">Recent application log output, refreshed every 5 seconds.</p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <button class="btn btn-primary" type="button" id="logs-refresh">Refresh</button>
+            <button class="btn btn-outline-secondary" type="button" id="logs-pause" aria-pressed="false">Pause</button>
+        </div>
+        <p id="logs-status" role="status" aria-live="polite">Loading logs…</p>
+        <pre id="logs-content" class="logs-content" tabindex="0" aria-label="Application log output"></pre>
+    </main>
+</div>
+
+<th:block th:replace="~{common/templates/footer_fragments :: footer}"></th:block>
+<th:block th:replace="~{common/templates/header_fragments :: globalFooterAssets}"></th:block>
+</body>
+</html>
