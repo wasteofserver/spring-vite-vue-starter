@@ -1,10 +1,22 @@
+.logs-page {
+    height: 100vh;
+    height: 100dvh;
+}
+
+.logs-layout {
+    min-height: 0;
+}
+
 .logs-main {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+    min-height: 0;
 }
 
 .logs-content {
-    max-height: 65vh;
-    min-height: 12rem;
+    flex: 1 1 0;
+    min-height: 0;
     overflow: auto;
     padding: 1rem;
     border: 1px solid var(--bs-border-color);
