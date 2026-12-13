@@ -55,6 +55,15 @@ MAIL_USERNAME=
 MAIL_PASSWORD=
 ```
 
+## Sentry
+
+Set `SENTRY_DSN` in `.env` to the DSN for your Sentry or GlitchTip project. 
+
+With no DSN, reporting is disabled. 
+
+Remember to add https to server if server has none!
+
+
 ## Vite development server
 
 Install frontend dependencies and start Vite in one terminal:

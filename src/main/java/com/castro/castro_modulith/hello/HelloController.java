@@ -20,4 +20,9 @@ class HelloController {
         throw new ArithmeticException("could not calculate");
     }
 
+    @GetMapping("/sentry-test")
+    public String sentryTest() throws Exception {
+        throw new RuntimeException("Sentry test exception");
+    }
+
 }
