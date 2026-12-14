@@ -32,8 +32,6 @@
             </div>
         </section>
 
-<!--        <div id="reboot-success" class="alert alert-success" role="status" hidden>Application reboot completed successfully.</div>-->
-
         <section class="card shadow-sm mb-4" aria-labelledby="system-information-heading">
             <div class="card-body">
                 <h2 class="h5" id="system-information-heading">System information</h2>
@@ -114,7 +112,7 @@
         status.className = 'alert alert-info mt-3 mb-0';
         status.textContent = 'Reboot in progress. This page will refresh when the application is ready.';
         status.hidden = false;
-        document.querySelector('#reboot-success').hidden = true;
+        document.querySelector('#reboot-success')?.remove(); // box may be hidden
 
         try {
             const response = await fetch(form.action, {method: 'POST', body: new FormData(form), cache: 'no-store'});
